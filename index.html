@@ -1,0 +1,1393 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>อัตราการเกิดประเทศไทย</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--color-fg:light-dark(#141413,#f0eee6);--color-fg-muted:light-dark(#5e5d59,#a8a69c);--color-bg:light-dark(#ffffff,#1f1e1d);--color-panel:light-dark(#faf9f5,#262624);--color-border-line:light-dark(#e8e6dc,#3d3d3a);--cds-surface-popover:light-dark(#fff,#30302e);--cds-border:light-dark(#d9d6c9,#4a4a46);--cds-shadow-popover:0 8px 24px rgba(0,0,0,.18);--font-anthropic-sans:system-ui,sans-serif;--cds-chart-axis:#888;--cds-chart-grid:#ddd;--cds-chart-reference:#999}
+:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px system-ui,sans-serif}
+#dash-root{padding:16px}
+[hidden]{display:none!important}
+.dash-skeleton{position:relative;color:transparent!important;min-height:1em}
+.dash-skeleton>*{visibility:hidden}
+.dash-skeleton::after{content:"";position:absolute;inset:0;background:#8883;border-radius:6px}
+select.dash-select{font:inherit;padding:4px 8px;border-radius:8px}
+</style></head><body><div id="dash-root"><meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+/* VOICE   work dashboard in a calm maternal-health register
+   IDEA    a public-health app: gradient side rail, soft rose-white cards, clinic-booklet calm
+   PICTURE 100 dots (births per 100 deaths) in the hero; a funnel of shrinking births
+   COLOUR  dusty rose births, slate deaths, violet fertility, sage growth (unchanged palette)
+   TYPE    IBM Plex Sans Thai 400-700 for Thai and figures
+   LAYOUT  side rail + 12-column card grid; container queries fold the rail into a top bar under 900px */
+@font-face{font-family:"TB Plex Thai";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-thai-thai-400-normal.woff2) format("woff2");unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"TB Plex Thai";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-thai-thai-500-normal.woff2) format("woff2");unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"TB Plex Thai";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-thai-thai-600-normal.woff2) format("woff2");unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"TB Plex Thai";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-thai-thai-700-normal.woff2) format("woff2");unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"TB Plex Thai";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-thai-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"TB Plex Thai";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-thai-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"TB Plex Thai";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-thai-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"TB Plex Thai";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-thai-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+.tb-root{container:tbroot/inline-size;--tb-pink:#cf6f8b;--tb-rose:#b25a72;--tb-mauve:#8597ad;--tb-soft:#efc4d0;--tb-sage:#8dbca4;--tb-violet:#8a78cc;--tb-lav:#d8d0f3;--tb-side1:#6a5bb5;--tb-side2:#b0628c;--tb-card:color-mix(in srgb,#f3d3dc 18%,var(--color-panel));--tb-wash:color-mix(in srgb,#f3d3dc 34%,var(--color-bg));--tb-tint:color-mix(in srgb,#d8d0f3 22%,var(--color-panel));--tb-ringbg:color-mix(in srgb,#d8d0f3 50%,var(--color-panel));--tb-ink2:color-mix(in srgb,var(--color-fg) 80%,var(--color-bg));--tb-ink3:color-mix(in srgb,var(--color-fg) 64%,var(--color-bg));--tb-edge:color-mix(in srgb,#cf6f8b 13%,var(--color-border-line));--tb-line:color-mix(in srgb,var(--color-fg) 9%,transparent);--tb-mauve-soft:color-mix(in srgb,#8597ad 45%,var(--color-panel));--tb-pink-ink:color-mix(in srgb,#cf6f8b 82%,var(--color-fg));--tb-mauve-ink:color-mix(in srgb,#8597ad 68%,var(--color-fg));--tb-violet-ink:color-mix(in srgb,#8a78cc 80%,var(--color-fg));--tb-bad-ink:color-mix(in srgb,#b25a72 80%,var(--color-fg));--tb-good-ink:color-mix(in srgb,#5f9c7f 68%,var(--color-fg));--tb-accent-ink:color-mix(in srgb,#6a5bb5 82%,var(--color-fg));--tb-shadow:0 1px 2px rgba(74,52,120,.06),0 10px 26px -16px rgba(74,52,120,.35);--tb-font:"TB Plex Thai",var(--font-anthropic-sans),"Noto Sans Thai",sans-serif;font-family:var(--tb-font);font-size:16px;line-height:1.55;color:var(--color-fg)}
+.tb-root *,.tb-root *::before,.tb-root *::after{box-sizing:border-box}
+.tb-root h1,.tb-root h2,.tb-root h3,.tb-root p,.tb-root figure,.tb-root dl,.tb-root dd{margin:0}
+.tb-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.tb-i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* shell */
+.tb-app{display:grid;grid-template-columns:minmax(0,216px) minmax(0,1fr);gap:24px;align-items:start}
+.tb-main{container:tbmain/inline-size;display:grid;gap:30px;min-width:0}
+.tb-side{position:sticky;top:12px;z-index:5;display:flex;flex-direction:column;gap:12px;padding:18px 14px 16px;border-radius:24px;color:#fff;background:linear-gradient(170deg,var(--tb-side1) 0%,color-mix(in srgb,var(--tb-side1) 50%,var(--tb-side2)) 58%,var(--tb-side2) 100%);box-shadow:var(--tb-shadow);max-height:calc(100svh - 24px);overflow-y:auto}
+.tb-brand{display:flex;align-items:center;gap:11px;padding:2px 4px 14px;border-bottom:1px solid rgba(255,255,255,.2)}
+.tb-logo{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.tb-logo .tb-i{width:24px;height:24px}
+.tb-brand b{display:block;font-size:16px;font-weight:700;line-height:1.3}
+.tb-brand small{display:block;font-size:13px;line-height:1.35;opacity:.85}
+.tb-side-label{padding:6px 8px 0;font-size:13px;font-weight:600;opacity:.78}
+.tb-nav{display:grid;gap:2px}
+.tb-nav button{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:9px 11px;border:0;border-radius:13px;background:transparent;color:rgba(255,255,255,.9);font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer;transition:background-color .15s,color .15s}
+.tb-nav button:hover{background:rgba(255,255,255,.13);color:#fff}
+.tb-nav button[aria-selected=true]{background:#fff;color:var(--tb-side1);font-weight:700;box-shadow:0 6px 14px -8px rgba(30,12,60,.6)}
+.tb-side button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.tb-yr{display:grid;gap:3px;padding:4px;border-radius:14px;background:rgba(255,255,255,.12)}
+.tb-yr button{min-height:38px;padding:7px 12px;border:0;border-radius:10px;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer}
+.tb-yr button:hover{background:rgba(255,255,255,.12)}
+.tb-yr button[aria-pressed=true]{background:#fff;color:var(--tb-side1);font-weight:700}
+.tb-side-note{display:grid;gap:1px;margin-top:4px;padding:12px 13px;border-radius:14px;background:rgba(255,255,255,.12);font-size:13px;line-height:1.5}
+.tb-side-note b{font-size:16px;font-weight:700}
+.tb-side-note span{opacity:.88}
+@container tbroot (max-width:759px){
+.tb-app{grid-template-columns:minmax(0,1fr);gap:18px}
+.tb-side{position:relative;top:auto;max-height:none;overflow:visible;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px;border-radius:20px}
+.tb-brand,.tb-side-label,.tb-side-note{display:none}
+.tb-nav{display:flex;flex-wrap:wrap;gap:2px}
+.tb-nav button{width:auto;min-height:40px;padding:8px 12px;font-size:14px}
+.tb-yr{display:flex;flex-wrap:wrap}
+.tb-yr button{min-height:36px;padding:6px 12px;font-size:13px}
+}
+
+/* hero */
+.tb-hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,3cqi,36px);align-items:center;padding:clamp(22px,3.4cqi,38px);border-radius:26px;border:1px solid var(--tb-edge);background:linear-gradient(135deg,var(--tb-wash),color-mix(in srgb,#d8d0f3 30%,var(--color-bg)))}
+@container tbmain (max-width:719px){.tb-hero{grid-template-columns:minmax(0,1fr)}
+.tb-dotpanel{grid-template-columns:minmax(0,280px) minmax(0,1fr);grid-template-areas:"dots cap" "dots key";align-items:center;column-gap:24px}
+.tb-dotpanel .tb-dotcap{grid-area:cap;align-self:end}.tb-dotpanel .tb-dots{grid-area:dots}.tb-dotpanel .tb-dotkey{grid-area:key;align-self:start}}
+@container tbmain (max-width:519px){.tb-dotpanel{grid-template-columns:minmax(0,1fr);grid-template-areas:none}.tb-dotpanel .tb-dotcap,.tb-dotpanel .tb-dots,.tb-dotpanel .tb-dotkey{grid-area:auto}}
+.tb-root h1{max-width:21ch;font-size:clamp(26px,4.2cqi,40px);font-weight:700;line-height:1.35;text-wrap:balance}
+.tb-hl{color:color-mix(in srgb,var(--tb-pink) 72%,var(--tb-rose))}
+.tb-lede{max-width:60ch;margin-top:14px;font-size:17px;line-height:1.8;color:var(--tb-ink2)}
+.tb-lede b{color:var(--color-fg);font-weight:700;font-variant-numeric:tabular-nums}
+.tb-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tb-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--tb-edge);background:color-mix(in srgb,var(--color-panel) 78%,transparent);font-size:13px;font-weight:500;color:var(--tb-ink2)}
+.tb-chip .tb-i{width:15px;height:15px;color:var(--tb-accent-ink)}
+.tb-dotpanel{display:grid;gap:14px;padding:20px;border-radius:20px;border:1px solid var(--tb-edge);background:var(--color-panel);box-shadow:var(--tb-shadow)}
+.tb-dotcap{font-size:15px;line-height:1.6}
+.tb-dotcap b{font-size:26px;font-weight:700;line-height:1;color:var(--tb-pink-ink);font-variant-numeric:tabular-nums}
+.tb-dots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;width:100%;max-width:300px}
+.tb-dot{aspect-ratio:1;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--tb-mauve) 75%,transparent)}
+.tb-dot.on{border-color:transparent;background:linear-gradient(135deg,var(--tb-pink),color-mix(in srgb,var(--tb-pink) 55%,var(--tb-violet)))}
+.tb-dotkey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--tb-ink2)}
+.tb-dotkey span{display:inline-flex;align-items:center;gap:6px}
+.tb-dotkey i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--tb-mauve)}
+.tb-dotkey i.on{border-color:transparent;background:var(--tb-pink)}
+@media (prefers-reduced-motion:no-preference){.tb-dots.tb-anim .tb-dot.on{animation:tbpop .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 9ms)}}
+@keyframes tbpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+
+/* cards */
+.tb-card{position:relative;display:flex;flex-direction:column;gap:14px;min-width:0;padding:18px 20px;border-radius:20px;border:1px solid var(--tb-edge);background:var(--tb-card);box-shadow:var(--tb-shadow)}
+.tb-ch{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 12px}
+.tb-ch .dash-select{margin-left:auto}
+.tb-ch-t{display:grid;gap:4px;flex:1 1 220px;min-width:0}
+.tb-root .tb-ch h2{font-size:17px;font-weight:600;line-height:1.5}
+.tb-note{font-size:14px;line-height:1.6;color:var(--tb-ink2)}
+.tb-ico{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;color:var(--tb-accent-ink);background:color-mix(in srgb,var(--tb-violet) 22%,var(--color-panel))}
+.tb-ico .tb-i{width:19px;height:19px}
+.tb-ico.pink{color:var(--tb-bad-ink);background:color-mix(in srgb,var(--tb-pink) 22%,var(--color-panel))}
+.tb-ico.slate{color:var(--tb-mauve-ink);background:color-mix(in srgb,var(--tb-mauve) 24%,var(--color-panel))}
+.tb-ico.sage{color:var(--tb-good-ink);background:color-mix(in srgb,var(--tb-sage) 30%,var(--color-panel))}
+.tb-ico.sm{width:30px;height:30px;border-radius:10px}
+.tb-ico.sm .tb-i{width:16px;height:16px}
+.tb-badge{display:inline-flex;align-items:center;gap:4px;flex:none;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--tb-violet) 20%,var(--color-panel));color:var(--tb-accent-ink);font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb-src{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--tb-edge);font-size:13px;line-height:1.5;color:var(--tb-ink3)}
+.tb-src .tb-i{width:14px;height:14px}
+.tb-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--tb-ink2)}
+.tb-legend span{display:inline-flex;align-items:center;gap:7px}
+.tb-sw{display:inline-block;flex:none}
+.tb-sw.line{width:18px;height:3px;border-radius:2px}
+.tb-sw.bar{width:10px;height:14px;border-radius:3px}
+.tb-sw.area{width:16px;height:12px;border-radius:3px;opacity:.3}
+.tb-sw.dash{width:18px;height:0;border-top:2px dashed var(--tb-ink3)}
+.tb-sw.dot{width:10px;height:10px;border-radius:50%}
+.tb-sw.pink{background:var(--tb-pink)}
+.tb-sw.mauve{background:var(--tb-mauve)}
+.tb-sw.violet{background:var(--tb-violet)}
+.tb-sw.rose{background:var(--tb-rose)}
+.tb-sw.sage{background:var(--tb-sage)}
+.tb-sw.soft{background:var(--tb-soft)}
+.tb-sw.mauvesoft{background:var(--tb-mauve-soft)}
+.tb-sw.grad{background:linear-gradient(180deg,var(--tb-pink),var(--tb-violet))}
+.tb-sw.slategrad{background:linear-gradient(180deg,var(--tb-mauve),var(--tb-violet))}
+
+/* sections */
+.tb-sec{display:grid;gap:16px;scroll-margin-top:16px}
+.tb-sechead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-bottom:14px;border-bottom:1px solid var(--tb-edge)}
+.tb-sechead .tb-ico{width:42px;height:42px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--tb-side1),var(--tb-side2));box-shadow:0 6px 14px -8px rgba(106,91,181,.8)}
+.tb-sechead .tb-ico .tb-i{width:21px;height:21px}
+.tb-sechead>div{flex:1 1 240px;min-width:0}
+.tb-root h2.tb-sectitle{font-size:clamp(19px,2.4cqi,23px);font-weight:700;line-height:1.4}
+.tb-sechead p{margin-top:2px;font-size:14px;color:var(--tb-ink2)}
+
+/* KPIs */
+.tb-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@container tbmain (max-width:879px){.tb-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container tbmain (max-width:459px){.tb-kpis{grid-template-columns:minmax(0,1fr)}}
+.tb-kpi{gap:10px;padding:16px 18px}
+.tb-kpi-top{display:flex;align-items:center;gap:10px}
+.tb-k-label{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.4;color:var(--tb-ink2)}
+.tb-k-val{font-size:30px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tb-k-delta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13px;color:var(--tb-ink3)}
+.tb-spark{position:relative;height:48px}
+.tb-spark svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tb-k-foot{margin-top:auto;padding-top:8px;border-top:1px solid var(--tb-line);font-size:13px;line-height:1.5;color:var(--tb-ink3)}
+.tb-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--tb-violet) 20%,var(--color-panel));color:var(--tb-accent-ink);font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb-pill.bad{background:color-mix(in srgb,var(--tb-rose) 14%,var(--color-panel));color:var(--tb-bad-ink)}
+.tb-pill.good{background:color-mix(in srgb,var(--tb-sage) 24%,var(--color-panel));color:var(--tb-good-ink)}
+.tb-pill.down::before,.tb-pill.up::before{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent}
+.tb-pill.down::before{border-top:5px solid currentColor}
+.tb-pill.up::before{border-bottom:5px solid currentColor}
+
+/* overview */
+.tb-ov{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.tb-ov>.tb-card{grid-column:span 4}
+.tb-ov>#funnel{grid-column:span 8}
+@container tbmain (max-width:979px){.tb-ov{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-ov>.tb-card{grid-column:auto}.tb-ov>#funnel{grid-column:1/-1}}
+@container tbmain (max-width:619px){.tb-ov{grid-template-columns:minmax(0,1fr)}}
+.tb-funnel{display:grid;gap:10px}
+.tb-frow{display:grid;grid-template-columns:5.2em minmax(0,1fr) 6.2em;align-items:center;gap:14px}
+.tb-frow .yr{font-size:15px;font-weight:600;white-space:nowrap}
+.tb-frow .bar{display:flex;justify-content:center;height:38px;border-radius:12px;background:color-mix(in srgb,var(--tb-lav) 24%,transparent)}
+.tb-frow .bar i{display:flex;align-items:center;justify-content:center;min-width:3.2em;height:100%;border-radius:12px;color:#fff;font-style:normal;font-size:13px;font-weight:700;box-shadow:inset 0 -2px 0 rgba(0,0,0,.1)}
+.tb-frow .val{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb-frow .val b{display:block;font-size:17px;font-weight:700;line-height:1.3}
+.tb-frow .val small{font-size:13px;color:var(--tb-ink3)}
+@container tbmain (max-width:479px){.tb-frow{grid-template-columns:5.6em minmax(0,1fr) 5.4em;gap:8px}.tb-frow .val b{font-size:15px}}
+.tb-dayhead{display:flex;align-items:center;gap:16px}
+.tb-cal{flex:none;width:66px;overflow:hidden;border-radius:14px;border:1px solid var(--tb-edge);background:var(--color-panel);text-align:center;box-shadow:var(--tb-shadow)}
+.tb-cal span{display:block;padding:3px 0;background:linear-gradient(90deg,var(--tb-pink),var(--tb-violet));color:#fff;font-size:13px;font-weight:700}
+.tb-cal b{display:block;padding:6px 0 7px;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.tb-daybig{display:grid;gap:2px;min-width:0}
+.tb-daybig b{font-size:clamp(34px,5cqi,44px);font-weight:700;line-height:1.05;color:var(--tb-pink-ink);font-variant-numeric:tabular-nums}
+.tb-daybig span{font-size:14px;color:var(--tb-ink2)}
+.tb-daylist{display:grid;margin:0;padding:0;list-style:none}
+.tb-daylist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--tb-line);font-size:15px}
+.tb-daylist li>span:nth-child(2){flex:1;min-width:0}
+.tb-daylist b{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb-rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:auto;text-align:center}
+.tb-ring{position:relative;width:100%;max-width:108px;aspect-ratio:1;margin:0 auto}
+.tb-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.tb-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.tb-ringlab{margin-top:10px;font-size:14px;font-weight:600;line-height:1.4}
+.tb-ringsub{margin-top:2px;font-size:13px;color:var(--tb-ink3);font-variant-numeric:tabular-nums}
+.tb-gauge{position:relative;height:200px}
+.tb-gauge svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tb-gnote{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 6px;padding:10px 12px;border-radius:12px;background:var(--tb-tint);font-size:14px;color:var(--tb-ink2);text-align:center}
+.tb-gnote b{font-size:16px;color:var(--tb-bad-ink);font-variant-numeric:tabular-nums}
+.tb-pbars{display:grid;gap:13px;margin:0;padding:0;list-style:none}
+.tb-pbars li{display:grid;gap:6px}
+.tb-pbars .lab{display:flex;align-items:center;gap:8px;font-size:14px}
+.tb-pbars .lab>span:first-child{flex:1;min-width:0}
+.tb-pbars .lab b{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb-pbars .track{height:10px;overflow:hidden;border-radius:99px;background:var(--tb-ringbg)}
+.tb-pbars .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--tb-violet) 65%,var(--color-panel)),var(--tb-violet))}
+.tb-pbars li.last .track i{background:linear-gradient(90deg,var(--tb-violet),var(--tb-pink))}
+
+/* charts */
+.tb-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tb-span{grid-column:1/-1}
+@container tbmain (max-width:859px){.tb-grid2{grid-template-columns:minmax(0,1fr)}}
+.tb-chart{position:relative;flex:none;height:300px}
+.tb-chart.tall{height:360px}
+.tb-chart svg{display:block;width:100%;height:100%;overflow:visible}
+.tb-axis text{font-size:13px;fill:var(--tb-ink3);font-variant-numeric:tabular-nums}
+.tb-svgt{font-size:13px;fill:var(--tb-ink3)}
+.tb-lbl{font-size:13px;font-weight:700;paint-order:stroke;stroke:var(--tb-card);stroke-width:4px;stroke-linejoin:round}
+.tb-empty{display:grid;place-items:center;height:100%;font-size:14px;color:var(--tb-ink3)}
+.tb-tip{position:absolute;top:0;left:0;z-index:3;min-width:176px;padding:10px 12px;border-radius:12px;border:1px solid var(--cds-border,var(--tb-edge));background:var(--cds-surface-popover,var(--color-panel));box-shadow:var(--cds-shadow-popover,0 8px 24px rgba(0,0,0,.14));font-size:14px;line-height:1.5;pointer-events:none}
+.tb-tip-h{margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--tb-line);font-weight:700}
+.tb-tip-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;line-height:1.75;white-space:nowrap}
+.tb-tip-r i{width:9px;height:9px;border-radius:50%}
+.tb-tip-r b{font-variant-numeric:tabular-nums}
+.tb-tip-f{margin-top:6px;padding-top:6px;border-top:1px solid var(--tb-line);color:var(--tb-ink2);white-space:nowrap}
+
+/* simulation */
+.tb-sim{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr);gap:22px;align-items:start}
+@container tbmain (max-width:779px){.tb-sim{grid-template-columns:minmax(0,1fr)}}
+.tb-panel{display:grid;gap:14px;padding:16px;border-radius:16px;border:1px solid var(--tb-edge);background:var(--tb-tint)}
+.tb-root .tb-panel h3{font-size:14px;font-weight:700;color:var(--tb-ink2)}
+.tb-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tb-btn{min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--tb-edge);background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:14px;font-weight:500;line-height:1.35;cursor:pointer;transition:border-color .15s,background-color .15s}
+.tb-btn:hover{border-color:color-mix(in srgb,var(--tb-pink) 55%,var(--tb-edge))}
+.tb-btn:focus-visible,.tb-slider:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}
+.tb-btn[aria-pressed=true]{border-color:transparent;background:linear-gradient(135deg,var(--tb-pink),color-mix(in srgb,var(--tb-pink) 50%,var(--tb-violet)));color:#fff;font-weight:600;box-shadow:0 6px 14px -8px rgba(178,90,114,.8)}
+.tb-ghost{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent}
+.tb-ctl{display:grid;gap:6px}
+.tb-ctl label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;font-weight:600;line-height:1.4}
+.tb-ctl output{padding:2px 9px;border-radius:9px;border:1px solid var(--tb-edge);background:var(--color-panel);color:var(--tb-accent-ink);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb-scale{display:flex;justify-content:space-between;font-size:13px;color:var(--tb-ink3);font-variant-numeric:tabular-nums}
+.tb-ctl small{font-size:13px;line-height:1.55;color:var(--tb-ink2)}
+.tb-slider{--p:50%;width:100%;height:26px;margin:0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}
+.tb-slider::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--tb-pink),var(--tb-violet)) 0 0/var(--p) 100% no-repeat,var(--tb-ringbg)}
+.tb-slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;border:3px solid var(--tb-pink);background:#fff;box-shadow:0 2px 6px rgba(74,52,120,.3)}
+.tb-slider::-moz-range-track{height:8px;border-radius:99px;background:var(--tb-ringbg)}
+.tb-slider::-moz-range-progress{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--tb-pink),var(--tb-violet))}
+.tb-slider::-moz-range-thumb{width:16px;height:16px;border-radius:50%;border:3px solid var(--tb-pink);background:#fff;box-shadow:0 2px 6px rgba(74,52,120,.3)}
+.tb-simright{display:grid;gap:14px;min-width:0}
+.tb-simstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@container tbmain (max-width:1099px){.tb-simstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tb-stat{display:grid;gap:4px;align-content:start;padding:12px 14px;border-radius:14px;border:1px solid var(--tb-edge);background:var(--color-panel)}
+.tb-stat span{font-size:13px;line-height:1.4;color:var(--tb-ink2)}
+.tb-stat b{font-size:22px;font-weight:700;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* table */
+.tb-tablecard{gap:0;padding:0;overflow:hidden}
+.tb-scroll{overflow-x:auto}
+.tb-root table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;font-variant-numeric:tabular-nums}
+.tb-root thead th{padding:12px 16px;border-bottom:1px solid var(--tb-edge);background:color-mix(in srgb,var(--tb-lav) 28%,var(--color-panel));color:var(--tb-ink2);font-size:14px;font-weight:700;text-align:right;white-space:nowrap}
+.tb-root tbody td{padding:9px 16px;border-bottom:1px solid var(--tb-line);text-align:right;white-space:nowrap}
+.tb-root th:first-child,.tb-root td:first-child{text-align:left}
+.tb-root td:first-child{font-weight:600}
+.tb-root tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--tb-lav) 12%,transparent)}
+.tb-root tbody tr:hover td{background:color-mix(in srgb,var(--tb-soft) 28%,transparent)}
+.tb-root tbody tr:last-child td{border-bottom:0}
+.tb-muted{color:var(--tb-ink3)}
+.tb-db{position:relative;display:block;min-width:7.5em;padding:3px 8px;text-align:right}
+.tb-db i{position:absolute;top:1px;right:0;bottom:1px;border-radius:6px}
+.tb-db span{position:relative}
+@container tbmain (max-width:599px){.tb-root table{font-size:13px}.tb-root thead th,.tb-root tbody td{padding:8px 6px}.tb-db{min-width:0;padding:3px 4px}}
+
+/* sources */
+.tb-srcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@container tbmain (max-width:779px){.tb-srcgrid{grid-template-columns:minmax(0,1fr)}}
+.tb-srcgrid>div{padding:13px 15px;border-radius:14px;border:1px solid var(--tb-line);background:var(--tb-tint)}
+.tb-srcgrid dt{margin-bottom:4px;font-size:14px;font-weight:700}
+.tb-srcgrid dd{font-size:14px;line-height:1.65;color:var(--tb-ink2)}
+
+.tb-off{display:none!important}
+.tb-bad{color:var(--tb-bad-ink)}
+.tb-good{color:var(--tb-good-ink)}
+.tb-pinkval{color:var(--tb-pink-ink)}
+@media print{.tb-side{display:none}.tb-app{grid-template-columns:minmax(0,1fr)!important}.tb-sec.tb-off{display:grid!important}.tb-card,.tb-dotpanel{box-shadow:none}}
+</style>
+
+<svg class="tb-sprite" aria-hidden="true" focusable="false">
+  <symbol id="tbi-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6H9v6H5A1.5 1.5 0 0 1 3.5 19z"/></symbol>
+  <symbol id="tbi-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="tbi-trend" viewBox="0 0 24 24"><path d="M3.5 17.5 9 12l4 4 7.5-8.5"/><path d="M15 7.5h5.5V13"/></symbol>
+  <symbol id="tbi-bars" viewBox="0 0 24 24"><path d="M3.5 20.5h17M6.5 20.5v-8M11 20.5V6M15.5 20.5v-5.5M20 20.5V10"/></symbol>
+  <symbol id="tbi-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+  <symbol id="tbi-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/></symbol>
+  <symbol id="tbi-baby" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 5.5c-1.4-1.9.5-3.4 1.9-2.3"/><path d="M9.4 15.4c.7.7 1.6 1.1 2.6 1.1s1.9-.4 2.6-1.1"/><path d="M9.3 11.8h.01M14.7 11.8h.01" stroke-width="2.6"/></symbol>
+  <symbol id="tbi-candle" viewBox="0 0 24 24"><path d="M12 3c1.7 1.9 2 3.5 1 4.6a1.4 1.4 0 0 1-2 0C10 6.5 10.3 4.9 12 3z"/><path d="M12 8.6v1.9"/><rect x="8.5" y="10.5" width="7" height="10" rx="1.6"/></symbol>
+  <symbol id="tbi-updown" viewBox="0 0 24 24"><path d="M8 19.5v-15M4.5 8 8 4.5 11.5 8M16 4.5v15M12.5 16l3.5 3.5 3.5-3.5"/></symbol>
+  <symbol id="tbi-woman" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.8"/><path d="M12 10.3c-2.1 0-3.2 1.6-3.8 3.6L6.8 18.5h10.4l-1.4-4.6c-.6-2-1.7-3.6-3.8-3.6z"/><path d="M10.4 18.5v2.5M13.6 18.5v2.5"/></symbol>
+  <symbol id="tbi-funnel" viewBox="0 0 24 24"><path d="M4 4.5h16l-6.2 7.3v6.2l-3.6 2v-8.2z"/></symbol>
+  <symbol id="tbi-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="tbi-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="tbi-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.8M9.8 3h4.4M12 3v3"/></symbol>
+  <symbol id="tbi-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12h.01" stroke-width="2.6"/></symbol>
+  <symbol id="tbi-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l3.6-5"/><path d="M12 17h.01" stroke-width="3"/></symbol>
+  <symbol id="tbi-hbars" viewBox="0 0 24 24"><path d="M4 6h11M4 12h16M4 18h8"/></symbol>
+  <symbol id="tbi-combo" viewBox="0 0 24 24"><path d="M5.5 20v-5M10 20v-8M14.5 20v-4.5M19 20v-7.5"/><path d="M4 10.5 9 6.5l4.5 3 6.5-5"/></symbol>
+  <symbol id="tbi-diverge" viewBox="0 0 24 24"><path d="M3.5 11.5h17M7 11.5V5.5M12 11.5V8.5M17 11.5V19"/></symbol>
+  <symbol id="tbi-doc" viewBox="0 0 24 24"><path d="M6.5 3.5h8l3 3v14h-11z"/><path d="M14.5 3.5v3h3M9 11h6M9 14.5h6M9 18h3.5"/></symbol>
+  <symbol id="tbi-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.6 3.4 5.4 3.4 8.5s-1 5.9-3.4 8.5c-2.4-2.6-3.4-5.4-3.4-8.5s1-5.9 3.4-8.5z"/></symbol>
+  <symbol id="tbi-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></symbol>
+  <symbol id="tbi-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01"/></symbol>
+</svg>
+
+<div class="tb-root" lang="th">
+<div class="tb-app">
+  <aside class="tb-side" id="controls" aria-label="เลือกเนื้อหา">
+    <div class="tb-brand">
+      <span class="tb-logo"><svg class="tb-i"><use href="#tbi-baby"/></svg></span>
+      <div><b>อัตราการเกิดไทย</b><small>แดชบอร์ดประชากร</small></div>
+    </div>
+    <span class="tb-side-label">เมนู</span>
+    <div class="tb-nav" role="tablist" aria-label="หมวดเนื้อหา">
+      <button type="button" role="tab" data-tab="all" aria-selected="true"><svg class="tb-i"><use href="#tbi-home"/></svg>ทั้งหมด</button>
+      <button type="button" role="tab" data-tab="overview" aria-selected="false"><svg class="tb-i"><use href="#tbi-grid"/></svg>ภาพรวม</button>
+      <button type="button" role="tab" data-tab="sec-trend" aria-selected="false"><svg class="tb-i"><use href="#tbi-trend"/></svg>แนวโน้ม</button>
+      <button type="button" role="tab" data-tab="bars" aria-selected="false"><svg class="tb-i"><use href="#tbi-bars"/></svg>กราฟแท่ง</button>
+      <button type="button" role="tab" data-tab="simulation" aria-selected="false"><svg class="tb-i"><use href="#tbi-sliders"/></svg>จำลองอนาคต</button>
+      <button type="button" role="tab" data-tab="data-table" aria-selected="false"><svg class="tb-i"><use href="#tbi-table"/></svg>ตารางข้อมูล</button>
+    </div>
+    <span class="tb-side-label">ช่วงปีของกราฟ</span>
+    <div class="tb-yr" role="group" aria-label="ช่วงปี">
+      <button type="button" data-range="2000" aria-pressed="true">พ.ศ. 2543–2567</button>
+      <button type="button" data-range="2015" aria-pressed="false">10 ปีล่าสุด</button>
+      <button type="button" data-range="2020" aria-pressed="false">5 ปีล่าสุด</button>
+    </div>
+    <div class="tb-side-note">
+      <span>ข้อมูลล่าสุด</span>
+      <b>พ.ศ. <span data-draw="yr_latest" data-source="latest" data-field="year_be" data-row="0">—</span></b>
+      <span>ทะเบียนราษฎร · World Bank</span>
+    </div>
+  </aside>
+
+  <div class="tb-main">
+  <header id="top" class="tb-hero">
+    <div>
+      <h1>ไทยมีเด็กเกิด<span class="tb-hl">น้อยกว่า</span>คนตายติดต่อกันหลายปีแล้ว</h1>
+      <p class="tb-lede" data-read lang="th">ปี พ.ศ. <b data-draw="l_year" data-source="latest" data-field="year_be" data-row="0" class="dash-skeleton">—</b> มีเด็กเกิด <b data-draw="l_births" data-source="latest" data-field="births" data-row="0" class="dash-skeleton">—</b> คน ลดลง <b data-draw="l_drop" data-source="latest" data-field="drop_pct" data-row="0" class="dash-skeleton">—</b> จากจุดสูงสุดในปี พ.ศ. <b data-draw="l_peak" data-source="latest" data-field="peak_year_be" data-row="0" class="dash-skeleton">—</b> และจำนวนเกิดต่ำกว่าจำนวนตายมาแล้ว <b data-draw="l_neg" data-source="latest" data-field="years_negative" data-row="0" class="dash-skeleton">—</b> ปีติดต่อกัน</p>
+      <div class="tb-chips">
+        <span class="tb-chip"><svg class="tb-i"><use href="#tbi-cal"/></svg>ข้อมูลล่าสุด พ.ศ. <span data-draw="yr_latest" data-source="latest" data-field="year_be" data-row="0">—</span></span>
+        <span class="tb-chip"><svg class="tb-i"><use href="#tbi-doc"/></svg>ทะเบียนราษฎร กรมการปกครอง</span>
+        <span class="tb-chip"><svg class="tb-i"><use href="#tbi-globe"/></svg>TFR จาก World Bank</span>
+      </div>
+    </div>
+    <figure class="tb-dotpanel" id="dots">
+      <figcaption class="tb-dotcap">ทุก 100 คนที่เสียชีวิต มีเด็กเกิดใหม่เพียง <b data-draw="d_ratio" data-source="latest" data-field="births_per_100_deaths" data-row="0" class="dash-skeleton">—</b> คน</figcaption>
+      <div class="tb-dots" data-draw="dots" data-source="latest" role="img" aria-label="จุด 100 จุดแทนผู้เสียชีวิต 100 คน จุดที่ระบายสีคือจำนวนเด็กเกิดเทียบกัน"></div>
+      <div class="tb-dotkey"><span><i class="on"></i>เด็กเกิด</span><span><i></i>ผู้เสียชีวิต</span></div>
+    </figure>
+  </header>
+
+  <section class="tb-kpis" id="kpis" data-fetchpriority="high">
+    <div class="tb-card tb-kpi" id="kpi-births">
+      <div class="tb-kpi-top"><span class="tb-ico pink"><svg class="tb-i"><use href="#tbi-baby"/></svg></span><span class="tb-k-label">จำนวนเด็กเกิด (ปีล่าสุด)</span></div>
+      <div class="tb-k-val tb-pinkval dash-skeleton" data-draw="k_births" data-source="latest" data-field="births" data-row="0">—</div>
+      <div class="tb-k-delta"><span class="tb-pill" data-draw="k_chg" data-source="latest" data-field="chg_pct" data-row="0">—</span><span>จากปีก่อนหน้า</span></div>
+      <div class="tb-spark dash-skeleton" data-draw="sp_births" data-source="births"></div>
+      <div class="tb-k-foot">แนวโน้ม พ.ศ. <span data-draw="rng_all">—</span></div>
+    </div>
+    <div class="tb-card tb-kpi" id="kpi-deaths">
+      <div class="tb-kpi-top"><span class="tb-ico slate"><svg class="tb-i"><use href="#tbi-candle"/></svg></span><span class="tb-k-label">จำนวนผู้เสียชีวิต (ปีล่าสุด)</span></div>
+      <div class="tb-k-val dash-skeleton" data-draw="k_deaths" data-source="latest" data-field="deaths" data-row="0">—</div>
+      <div class="tb-k-delta"><span class="tb-pill">ทะเบียนราษฎร ปีเดียวกัน</span></div>
+      <div class="tb-spark dash-skeleton" data-draw="sp_deaths" data-source="births"></div>
+      <div class="tb-k-foot">แนวโน้ม พ.ศ. <span data-draw="rng_all">—</span></div>
+    </div>
+    <div class="tb-card tb-kpi" id="kpi-natural">
+      <div class="tb-kpi-top"><span class="tb-ico pink"><svg class="tb-i"><use href="#tbi-updown"/></svg></span><span class="tb-k-label">การเพิ่มตามธรรมชาติ (เกิด − ตาย)</span></div>
+      <div class="tb-k-val dash-skeleton" data-draw="k_nat" data-source="latest" data-field="natural" data-row="0">—</div>
+      <div class="tb-k-delta"><span class="tb-pill bad down">ติดลบ <span data-draw="k_neg" data-source="latest" data-field="years_negative" data-row="0">—</span> ปีติดต่อกัน</span></div>
+      <div class="tb-spark dash-skeleton" data-draw="sp_nat" data-source="births"></div>
+      <div class="tb-k-foot">ติดลบ = ประชากรลดลงหากไม่นับการย้ายถิ่น</div>
+    </div>
+    <div class="tb-card tb-kpi" id="kpi-tfr">
+      <div class="tb-kpi-top"><span class="tb-ico"><svg class="tb-i"><use href="#tbi-woman"/></svg></span><span class="tb-k-label">อัตราเจริญพันธุ์รวม (TFR)</span></div>
+      <div class="tb-k-val dash-skeleton" data-draw="k_tfr" data-source="latest" data-field="tfr" data-row="0">—</div>
+      <div class="tb-k-delta"><span class="tb-pill bad"><span data-draw="k_tfrpct" data-source="latest" data-field="tfr_pct_replacement" data-row="0">—</span> ของระดับทดแทน</span></div>
+      <div class="tb-spark dash-skeleton" data-draw="sp_tfr" data-source="tfr"></div>
+      <div class="tb-k-foot">บุตรต่อสตรี 1 คน (ประมาณการ World Bank) · ระดับทดแทนคือ 2.1</div>
+    </div>
+  </section>
+
+  <section class="tb-sec" id="overview" data-sec>
+    <div class="tb-sechead">
+      <span class="tb-ico"><svg class="tb-i"><use href="#tbi-grid"/></svg></span>
+      <div><h2 class="tb-sectitle">ภาพรวมปีล่าสุด</h2><p>ตัวเลขปีล่าสุดเทียบกับอดีตและเป้าหมาย</p></div>
+      <span class="tb-badge">พ.ศ. <span data-draw="yr_latest" data-source="latest" data-field="year_be" data-row="0">—</span></span>
+    </div>
+    <div class="tb-ov">
+      <div class="tb-card" id="funnel">
+        <div class="tb-ch"><span class="tb-ico pink"><svg class="tb-i"><use href="#tbi-funnel"/></svg></span><div class="tb-ch-t"><h2>จำนวนเด็กเกิดหดลงเป็นขั้น จากจุดสูงสุดเหลือไม่ถึง 6 ใน 10</h2><p class="tb-note">จำนวนเกิดที่จดทะเบียนในปีสำคัญ เทียบกับปีสูงสุด (คน)</p></div></div>
+        <div class="tb-funnel dash-skeleton" data-draw="funnel" data-source="funnel"></div>
+        <p class="tb-src"><svg class="tb-i"><use href="#tbi-info"/></svg>ตัวเลขในแถบคือสัดส่วนเทียบกับปีสูงสุด · ที่มา: ทะเบียนราษฎร กรมการปกครอง</p>
+      </div>
+      <div class="tb-card" id="day">
+        <div class="tb-ch"><span class="tb-ico"><svg class="tb-i"><use href="#tbi-cal"/></svg></span><div class="tb-ch-t"><h2>หนึ่งวันของประเทศไทย</h2><p class="tb-note">ค่าเฉลี่ยต่อวันในปี พ.ศ. <span data-draw="dy_year" data-source="latest" data-field="year_be" data-row="0">—</span></p></div></div>
+        <div class="tb-dayhead">
+          <div class="tb-cal"><span>พ.ศ.</span><b data-draw="yr_latest" data-source="latest" data-field="year_be" data-row="0">—</b></div>
+          <div class="tb-daybig"><b data-draw="dy_births" data-source="latest" data-field="births_per_day" data-row="0" class="dash-skeleton">—</b><span>เด็กเกิดต่อวัน</span></div>
+        </div>
+        <ul class="tb-daylist">
+          <li><span class="tb-ico sm slate"><svg class="tb-i"><use href="#tbi-candle"/></svg></span><span>ผู้เสียชีวิตต่อวัน</span><b data-draw="dy_deaths" data-source="latest" data-field="deaths_per_day" data-row="0">—</b></li>
+          <li><span class="tb-ico sm pink"><svg class="tb-i"><use href="#tbi-clock"/></svg></span><span>เด็กเกิดต่อชั่วโมง</span><b data-draw="dy_hour" data-source="latest" data-field="births_per_hour" data-row="0">—</b></li>
+          <li><span class="tb-ico sm"><svg class="tb-i"><use href="#tbi-timer"/></svg></span><span>มีเด็กเกิด 1 คนทุก</span><b><span data-draw="dy_sec" data-source="latest" data-field="seconds_per_birth" data-row="0">—</span> วินาที</b></li>
+        </ul>
+      </div>
+      <div class="tb-card" id="rings">
+        <div class="tb-ch"><span class="tb-ico"><svg class="tb-i"><use href="#tbi-target"/></svg></span><div class="tb-ch-t"><h2>เทียบกับอดีตและเป้าหมาย</h2><p class="tb-note">ปีล่าสุดคิดเป็นกี่เปอร์เซ็นต์ของค่าที่ใช้เทียบ</p></div></div>
+        <div class="tb-rings">
+          <div><div class="tb-ring" data-draw="ring_peak" data-source="latest" data-field="pct_of_peak" data-row="0"></div><p class="tb-ringlab">จำนวนเกิดเทียบปีสูงสุด</p><p class="tb-ringsub">พ.ศ. <span data-draw="r_peak_year" data-source="latest" data-field="peak_year_be" data-row="0">—</span></p></div>
+          <div><div class="tb-ring" data-draw="ring_10y" data-source="latest" data-field="pct_vs_10y" data-row="0"></div><p class="tb-ringlab">เทียบ 10 ปีก่อน</p><p class="tb-ringsub">พ.ศ. <span data-draw="r_10y_year" data-source="latest" data-field="base10_year_be" data-row="0">—</span></p></div>
+          <div><div class="tb-ring" data-draw="ring_tfr" data-source="latest" data-field="tfr_pct_replacement" data-row="0"></div><p class="tb-ringlab">TFR เทียบระดับทดแทน</p><p class="tb-ringsub"><span data-draw="r_tfr" data-source="latest" data-field="tfr" data-row="0">—</span> จาก 2.1</p></div>
+        </div>
+      </div>
+      <div class="tb-card" id="gauge">
+        <div class="tb-ch"><span class="tb-ico"><svg class="tb-i"><use href="#tbi-gauge"/></svg></span><div class="tb-ch-t"><h2>อัตราเจริญพันธุ์รวมอยู่ต่ำกว่าระดับทดแทนมาก</h2><p class="tb-note">บุตรต่อสตรี 1 คน · ขีดคือระดับทดแทน 2.1</p></div></div>
+        <div class="tb-gauge" data-draw="gauge" data-source="latest" role="img" aria-label="มาตรวัดอัตราเจริญพันธุ์รวมปีล่าสุดเทียบระดับทดแทน 2.1"></div>
+        <p class="tb-gnote">ปีล่าสุดอยู่ที่ <b data-draw="g_pct" data-source="latest" data-field="tfr_pct_replacement" data-row="0">—</b> ของระดับทดแทน (2.1)</p>
+      </div>
+      <div class="tb-card" id="periods">
+        <div class="tb-ch"><span class="tb-ico"><svg class="tb-i"><use href="#tbi-hbars"/></svg></span><div class="tb-ch-t"><h2>จำนวนเกิดเฉลี่ยต่อปีลดลงทุกช่วง 5 ปีหลังปี 2553</h2><p class="tb-note">ค่าเฉลี่ยต่อปีในแต่ละช่วง (คน) · แถบเต็มคือช่วงที่สูงสุด</p></div></div>
+        <ul class="tb-pbars dash-skeleton" data-draw="periods" data-source="periods"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="tb-sec" id="sec-trend" data-sec>
+    <div class="tb-sechead">
+      <span class="tb-ico"><svg class="tb-i"><use href="#tbi-trend"/></svg></span>
+      <div><h2 class="tb-sectitle">แนวโน้มระยะยาว</h2><p>จำนวนเกิด จำนวนตาย และอัตราเจริญพันธุ์รวม ตามช่วงปีที่เลือกในเมนู</p></div>
+      <span class="tb-badge">พ.ศ. <span data-draw="rng">—</span></span>
+    </div>
+    <div class="tb-grid2">
+      <div class="tb-card tb-span" id="chart-combo">
+        <div class="tb-ch"><span class="tb-ico pink"><svg class="tb-i"><use href="#tbi-combo"/></svg></span><div class="tb-ch-t"><h2>จำนวนเกิด (แท่ง) ลดลงจนต่ำกว่าจำนวนตาย (เส้น) ตั้งแต่ปี พ.ศ. 2564</h2><p class="tb-note">จำนวนที่จดทะเบียนรายปี พ.ศ. <span data-draw="rng">—</span> (คน) · ชี้ที่แท่งเพื่อดูตัวเลข</p></div></div>
+        <div class="tb-legend"><span><i class="tb-sw bar grad"></i>เกิด (แท่ง)</span><span><i class="tb-sw line mauve"></i>ตาย (เส้น)</span><span><i class="tb-sw area rose"></i>ช่วงที่ตายมากกว่าเกิด</span></div>
+        <div class="tb-chart tall dash-skeleton" data-draw="combo" data-source="births"></div>
+        <p class="tb-src"><svg class="tb-i"><use href="#tbi-doc"/></svg>ที่มา: ทะเบียนราษฎร กรมการปกครอง</p>
+      </div>
+      <div class="tb-card" id="chart-trend">
+        <div class="tb-ch"><span class="tb-ico pink"><svg class="tb-i"><use href="#tbi-trend"/></svg></span><div class="tb-ch-t"><h2>จำนวนเกิดลดลงขณะที่จำนวนตายเพิ่มขึ้น จนเส้นตัดกันในปี พ.ศ. 2564</h2><p class="tb-note">จำนวนเกิดและตายที่จดทะเบียน พ.ศ. <span data-draw="rng">—</span> (คน)</p></div></div>
+        <div class="tb-legend"><span><i class="tb-sw line pink"></i>เกิด</span><span><i class="tb-sw line mauve"></i>ตาย</span><span><i class="tb-sw area rose"></i>ช่วงที่ตายมากกว่าเกิด</span></div>
+        <div class="tb-chart dash-skeleton" data-draw="trend" data-source="births"></div>
+        <p class="tb-src"><svg class="tb-i"><use href="#tbi-doc"/></svg>ที่มา: ทะเบียนราษฎร กรมการปกครอง</p>
+      </div>
+      <div class="tb-card" id="chart-tfr">
+        <div class="tb-ch"><span class="tb-ico"><svg class="tb-i"><use href="#tbi-woman"/></svg></span><div class="tb-ch-t"><h2>ผู้หญิงไทยมีลูกเฉลี่ยลดจากราว 6 คนเหลือ 1.2 คน ต่ำกว่าระดับทดแทนมากว่า 30 ปี</h2><p class="tb-note">อัตราเจริญพันธุ์รวม พ.ศ. <span data-draw="rng_tfr">—</span> (บุตรต่อสตรี 1 คน)</p></div></div>
+        <div class="tb-legend"><span><i class="tb-sw line violet"></i>TFR</span><span><i class="tb-sw dash"></i>ระดับทดแทน 2.1</span></div>
+        <div class="tb-chart dash-skeleton" data-draw="tfr" data-source="tfr"></div>
+        <p class="tb-src"><svg class="tb-i"><use href="#tbi-globe"/></svg>ที่มา: World Bank / UN ปีที่ไม่มีค่ารายปีเป็นค่าประมาณ</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tb-sec" id="bars" data-sec>
+    <div class="tb-sechead">
+      <span class="tb-ico"><svg class="tb-i"><use href="#tbi-bars"/></svg></span>
+      <div><h2 class="tb-sectitle">เปรียบเทียบรายปี</h2><p>กราฟแท่งแยกแต่ละปี เลือกได้ว่าจะดูจำนวนเกิดหรือจำนวนตาย</p></div>
+      <span class="tb-badge">พ.ศ. <span data-draw="rng">—</span></span>
+    </div>
+    <div class="tb-grid2">
+      <div class="tb-card" id="chart-births-bars">
+        <div class="tb-ch">
+          <span class="tb-ico pink"><svg class="tb-i"><use href="#tbi-bars"/></svg></span>
+          <div class="tb-ch-t">
+            <h2 data-metric="births">จำนวนเด็กเกิดรายปีต่ำกว่า 5 แสนคนเป็นครั้งแรกในปี พ.ศ. 2567</h2>
+            <h2 data-metric="deaths" class="tb-off">จำนวนผู้เสียชีวิตต่อปีสูงเกิน 5 แสนคนมาตั้งแต่ปี พ.ศ. 2562</h2>
+            <p class="tb-note">จำนวนที่จดทะเบียน พ.ศ. <span data-draw="rng">—</span> (คน) · แท่งเข้มคือปีล่าสุด · เส้นประคือ 500,000 คน</p>
+          </div>
+          <select class="dash-select" id="bmetric" aria-label="เลือกข้อมูลกราฟแท่ง">
+            <option value="births">จำนวนเกิด</option>
+            <option value="deaths">จำนวนตาย</option>
+          </select>
+        </div>
+        <div class="tb-legend" data-metric="births"><span><i class="tb-sw bar soft"></i>เกิด ปีก่อนหน้า</span><span><i class="tb-sw bar grad"></i>เกิด ปีล่าสุด</span><span><i class="tb-sw dash"></i>500,000 คน</span></div>
+        <div class="tb-legend tb-off" data-metric="deaths"><span><i class="tb-sw bar mauvesoft"></i>ตาย ปีก่อนหน้า</span><span><i class="tb-sw bar slategrad"></i>ตาย ปีล่าสุด</span><span><i class="tb-sw dash"></i>500,000 คน</span></div>
+        <div class="tb-chart dash-skeleton" data-draw="bbars" data-source="births"></div>
+        <p class="tb-src"><svg class="tb-i"><use href="#tbi-doc"/></svg>ที่มา: ทะเบียนราษฎร กรมการปกครอง</p>
+      </div>
+      <div class="tb-card" id="chart-natural-bars">
+        <div class="tb-ch"><span class="tb-ico pink"><svg class="tb-i"><use href="#tbi-diverge"/></svg></span><div class="tb-ch-t"><h2>ผลต่างเกิดลบตายติดลบตั้งแต่ปี พ.ศ. 2564 และติดลบมากที่สุดในปี 2567</h2><p class="tb-note">จำนวนเกิด − จำนวนตาย รายปี พ.ศ. <span data-draw="rng">—</span> (คน)</p></div></div>
+        <div class="tb-legend"><span><i class="tb-sw bar sage"></i>เกิดมากกว่าตาย</span><span><i class="tb-sw bar rose"></i>ตายมากกว่าเกิด</span></div>
+        <div class="tb-chart dash-skeleton" data-draw="nbars" data-source="births"></div>
+        <p class="tb-src"><svg class="tb-i"><use href="#tbi-doc"/></svg>ที่มา: ทะเบียนราษฎร กรมการปกครอง</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tb-sec" id="simulation" data-sec>
+    <div class="tb-sechead">
+      <span class="tb-ico"><svg class="tb-i"><use href="#tbi-sliders"/></svg></span>
+      <div><h2 class="tb-sectitle">จำลองอนาคตถึง พ.ศ. 2593</h2><p>ตั้งสมมติฐานเองแล้วดูว่าจำนวนเกิดและตายจะเป็นอย่างไร</p></div>
+      <span class="tb-badge">แบบจำลองอย่างง่าย</span>
+    </div>
+    <div class="tb-card" id="sim-card">
+      <div class="tb-ch"><span class="tb-ico pink"><svg class="tb-i"><use href="#tbi-sliders"/></svg></span><div class="tb-ch-t"><h2>จำลองอนาคต: ถ้าอัตราเจริญพันธุ์เปลี่ยนไป จำนวนเกิดในปี พ.ศ. 2593 จะเป็นเท่าไร</h2><p class="tb-note">เลื่อนแถบเพื่อตั้งสมมติฐาน กราฟและตัวเลขด้านขวาจะคำนวณใหม่ทันที เป็นแบบจำลองอย่างง่ายเพื่อการเรียนรู้ ไม่ใช่การพยากรณ์ทางการ</p></div></div>
+      <div class="tb-sim" id="tb-sim">
+        <div class="tb-panel">
+          <h3>สถานการณ์ตัวอย่าง</h3>
+          <div class="tb-presets" role="group" aria-label="สถานการณ์ตัวอย่าง">
+            <button type="button" class="tb-btn" data-p="1.0,1.2,1.5" aria-pressed="true">แนวโน้มปัจจุบัน (TFR ลดถึง 1.0)</button>
+            <button type="button" class="tb-btn" data-p="0.7,1.8,2" aria-pressed="false">ต่ำแบบเกาหลีใต้</button>
+            <button type="button" class="tb-btn" data-p="1.5,1,1.5" aria-pressed="false">นโยบายส่งเสริมการมีบุตร</button>
+            <button type="button" class="tb-btn" data-p="2.1,0.8,1.5" aria-pressed="false">กลับสู่ระดับทดแทน</button>
+          </div>
+          <h3>ปรับสมมติฐานเอง</h3>
+          <div class="tb-ctl">
+            <label for="sim-tfr">TFR เป้าหมายภายใน พ.ศ. 2578 <output data-draw="o_tfr">—</output></label>
+            <input type="range" class="tb-slider" id="sim-tfr" min="0.6" max="2.5" step="0.05" value="1.0">
+            <div class="tb-scale"><span>0.6</span><span>2.5</span></div>
+            <small>ปรับจากระดับปัจจุบันแบบเส้นตรงจนถึงปี 2578 แล้วคงที่</small>
+          </div>
+          <div class="tb-ctl">
+            <label for="sim-w">ผู้หญิงวัยเจริญพันธุ์ลดลงต่อปี <output data-draw="o_w">—</output></label>
+            <input type="range" class="tb-slider" id="sim-w" min="0" max="3" step="0.1" value="1.2">
+            <div class="tb-scale"><span>0%</span><span>3%</span></div>
+            <small>สตรีอายุ 15–49 ปี ลดลงเพราะรุ่นที่เกิดน้อยเข้าสู่วัยนี้</small>
+          </div>
+          <div class="tb-ctl">
+            <label for="sim-d">จำนวนผู้เสียชีวิตเพิ่มขึ้นต่อปี <output data-draw="o_d">—</output></label>
+            <input type="range" class="tb-slider" id="sim-d" min="0" max="3" step="0.1" value="1.5">
+            <div class="tb-scale"><span>0%</span><span>3%</span></div>
+            <small>สังคมสูงวัยทำให้จำนวนตายต่อปีสูงขึ้น</small>
+          </div>
+          <button type="button" class="tb-btn tb-ghost" id="sim-reset"><svg class="tb-i"><use href="#tbi-reset"/></svg>ค่าเริ่มต้น</button>
+        </div>
+        <div class="tb-simright">
+          <div class="tb-simstats" aria-live="polite">
+            <div class="tb-stat"><span>เด็กเกิดในปี พ.ศ. 2593</span><b data-draw="s_b2050">—</b></div>
+            <div class="tb-stat"><span>เทียบกับปีล่าสุด</span><b data-draw="s_chg">—</b></div>
+            <div class="tb-stat"><span>เกิด − ตาย สะสมถึงปี 2593</span><b data-draw="s_cum">—</b></div>
+            <div class="tb-stat"><span>ปีที่จำนวนเกิดต่ำกว่า 400,000</span><b data-draw="s_below">—</b></div>
+          </div>
+          <div class="tb-legend"><span><i class="tb-sw line pink"></i>เกิด</span><span><i class="tb-sw line mauve"></i>ตาย</span><span><i class="tb-sw dash"></i>ค่าจำลอง</span><span><i class="tb-sw area rose"></i>ตายมากกว่าเกิด</span></div>
+          <div class="tb-chart dash-skeleton" data-draw="sim" data-source="births tfr" style="height:340px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tb-sec" id="data-table" data-sec>
+    <div class="tb-sechead">
+      <span class="tb-ico"><svg class="tb-i"><use href="#tbi-table"/></svg></span>
+      <div><h2 class="tb-sectitle">ตารางข้อมูลรายปี</h2><p>จำนวนเกิดและตายที่จดทะเบียน พ.ศ. <span data-draw="rng">—</span> เรียงจากปีล่าสุด</p></div>
+      <span class="tb-badge">พ.ศ. <span data-draw="rng">—</span></span>
+    </div>
+    <div class="tb-card tb-tablecard">
+      <div class="tb-scroll">
+        <table data-source="births" data-row-key="year">
+          <thead><tr><th data-field="year">ค.ศ.</th><th>พ.ศ.</th><th data-field="births">เกิด</th><th data-field="deaths">ตาย</th><th>เกิด − ตาย</th></tr></thead>
+          <tbody data-draw="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tb-card" id="sources">
+    <div class="tb-ch"><span class="tb-ico"><svg class="tb-i"><use href="#tbi-doc"/></svg></span><div class="tb-ch-t"><h2>แหล่งข้อมูลและหมายเหตุ</h2></div></div>
+    <dl class="tb-srcgrid">
+      <div><dt>จำนวนเกิดและตาย</dt><dd>สถิติทะเบียนราษฎร กรมการปกครอง ตามที่สื่อและรายงานอ้างอิง (ปี 2566–2567 ตรงกับ Thai PBS)</dd></div>
+      <div><dt>อัตราเจริญพันธุ์รวม (TFR)</dt><dd>World Bank / UN ปีที่ไม่มีค่ารายปีเป็นค่าประมาณ ส่วนการนับของมหาวิทยาลัยมหิดลจากทะเบียนเกิดได้ราว 1.0 ในปี 2567</dd></div>
+      <div><dt>ข้อควรทราบ</dt><dd>บางปียังไม่ได้ตรวจกับไฟล์ต้นทาง ส่วนจำลองอนาคตเป็นแบบจำลองอย่างง่ายเพื่อการเรียนรู้ ไม่ใช่การพยากรณ์ทางการ</dd></div>
+    </dl>
+  </section>
+  </div>
+</div>
+</div>
+
+
+
+
+
+
+
+
+</div>
+<script src="lib/d3.min.js"></script>
+<script>
+window.__errors=[];
+window.addEventListener('error',e=>window.__errors.push(String(e.message)+' @'+(e.lineno||'')));
+const DS={births:[{"year": 2000, "births": 773009, "deaths": 365741}, {"year": 2001, "births": 790425, "deaths": 369494}, {"year": 2002, "births": 782911, "deaths": 380364}, {"year": 2003, "births": 742183, "deaths": 384131}, {"year": 2004, "births": 813069, "deaths": 393592}, {"year": 2005, "births": 809754, "deaths": 395374}, {"year": 2006, "births": 802924, "deaths": 391126}, {"year": 2007, "births": 797588, "deaths": 393255}, {"year": 2008, "births": 784256, "deaths": 397327}, {"year": 2009, "births": 765047, "deaths": 393916}, {"year": 2010, "births": 761689, "deaths": 411331}, {"year": 2011, "births": 795031, "deaths": 414670}, {"year": 2012, "births": 818975, "deaths": 415010}, {"year": 2013, "births": 748081, "deaths": 426065}, {"year": 2014, "births": 711805, "deaths": 435624}, {"year": 2015, "births": 679502, "deaths": 456391}, {"year": 2016, "births": 666207, "deaths": 480434}, {"year": 2017, "births": 656571, "deaths": 468911}, {"year": 2018, "births": 666357, "deaths": 473541}, {"year": 2019, "births": 618193, "deaths": 506211}, {"year": 2020, "births": 587368, "deaths": 501438}, {"year": 2021, "births": 544570, "deaths": 563650}, {"year": 2022, "births": 502107, "deaths": 595965}, {"year": 2023, "births": 517937, "deaths": 565992}, {"year": 2024, "births": 462240, "deaths": 571646}],tfr:[{"year": 1960, "tfr": 6.33}, {"year": 1965, "tfr": 6.2}, {"year": 1970, "tfr": 5.6}, {"year": 1975, "tfr": 4.6}, {"year": 1980, "tfr": 3.4}, {"year": 1985, "tfr": 2.5}, {"year": 1990, "tfr": 2.1}, {"year": 1995, "tfr": 1.9}, {"year": 2000, "tfr": 1.7}, {"year": 2005, "tfr": 1.6}, {"year": 2010, "tfr": 1.55}, {"year": 2015, "tfr": 1.5}, {"year": 2018, "tfr": 1.5}, {"year": 2020, "tfr": 1.33}, {"year": 2021, "tfr": 1.27}, {"year": 2022, "tfr": 1.221}, {"year": 2023, "tfr": 1.212}, {"year": 2024, "tfr": 1.2}]};
+const calcs={},draws={},cache={};
+const dash={
+  colors:['var(--tb-pink)','var(--tb-mauve)'],
+  data(id){ if(DS[id]) return {status:'ok',data:DS[id],columns:Object.keys(DS[id][0])};
+    const c=calcs[id]; if(!c) return {status:'missing',data:[]};
+    const r=c.fn(...c.inputs.map(i=>dash.data(i).data)); return {status:'ok',data:r}; },
+  calc(id,o){calcs[id]=o},
+  loader(){},
+  draw(name,fn){ if(fn){ draws[name]=fn; } else { document.querySelectorAll('[data-draw="'+name+'"]').forEach(el=>{ try{draws[name](el)}catch(e){window.__errors.push('draw '+name+': '+e.message)} }); } },
+  onData(){}, setLink(){}, params(){return {}}, setParams(){}, resetParams(){}, refresh(){}
+};
+window.dash=dash;
+window.__run=()=>{
+  Object.keys(draws).forEach(n=>dash.draw(n));
+  const ro=new ResizeObserver(es=>es.forEach(e=>{const n=e.target.getAttribute('data-draw'); if(n&&draws[n]){try{draws[n](e.target)}catch(x){window.__errors.push('ro '+n+': '+x.message)}}}));
+  document.querySelectorAll('[data-draw]').forEach(el=>ro.observe(el));
+};
+</script>
+<script>
+{
+  const fmt = (n) => d3.format(',')(Math.round(Math.abs(n)));
+  const signed = (n) => (n < 0 ? '-' : '+') + fmt(n);
+  const pct1 = (v) => (v < 0 ? '-' : '+') + Math.abs(v).toFixed(1) + '%';
+  window.tbFmt = fmt;
+  window.tbSigned = signed;
+  window.tbPct1 = pct1;
+
+  dash.calc('latest', {
+    inputs: ['births', 'tfr'],
+    title: 'ตัวเลขสรุปปีล่าสุด',
+    description: 'ปีล่าสุด จุดสูงสุด การเปลี่ยนแปลง และจำนวนปีที่ตายมากกว่าเกิด',
+    fn: (births, tfr) => {
+      const daysIn = (y) => ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365);
+      const b = births.map((r) => ({year: +r.year, births: +r.births, deaths: +r.deaths})).sort((a, c) => a.year - c.year);
+      const t = tfr.map((r) => ({year: +r.year, tfr: +r.tfr})).sort((a, c) => a.year - c.year);
+      if (b.length < 2 || !t.length) return [];
+      const last = b[b.length - 1], prev = b[b.length - 2];
+      const peak = b.reduce((m, r) => (r.births > m.births ? r : m), b[0]);
+      const base10 = b.find((r) => r.year === last.year - 10);
+      const tf = t[t.length - 1].tfr;
+      let neg = 0;
+      for (let i = b.length - 1; i >= 0 && b[i].births < b[i].deaths; i--) neg++;
+      return [{
+        year: last.year, year_be: last.year + 543,
+        births: last.births, deaths: last.deaths, natural: last.births - last.deaths,
+        chg_pct: +((last.births / prev.births - 1) * 100).toFixed(1),
+        peak_births: peak.births, peak_year_be: peak.year + 543,
+        drop_pct: +((1 - last.births / peak.births) * 100).toFixed(1),
+        years_negative: neg, tfr: tf,
+        births_per_100_deaths: Math.round(last.births / last.deaths * 100),
+        pct_of_peak: Math.round(last.births / peak.births * 100),
+        pct_vs_10y: base10 ? Math.round(last.births / base10.births * 100) : null,
+        base10_year_be: base10 ? base10.year + 543 : null,
+        tfr_pct_replacement: Math.round(tf / 2.1 * 100),
+        births_per_day: Math.round(last.births / daysIn(last.year)),
+        deaths_per_day: Math.round(last.deaths / daysIn(last.year)),
+        births_per_hour: Math.round(last.births / daysIn(last.year) / 24),
+        seconds_per_birth: Math.round(daysIn(last.year) * 86400 / last.births)
+      }];
+    }
+  });
+
+  dash.calc('funnel', {
+    inputs: ['births'],
+    title: 'จำนวนเกิดในปีสำคัญ',
+    description: 'ปีสูงสุด แล้วทุกราว 3–5 ปีจนถึงปีล่าสุด เทียบเป็นร้อยละของปีสูงสุด',
+    fn: (births) => {
+      const b = births.map((r) => ({year: +r.year, births: +r.births})).sort((a, c) => a.year - c.year);
+      if (!b.length) return [];
+      const peak = b.reduce((m, r) => (r.births > m.births ? r : m), b[0]);
+      const last = b[b.length - 1];
+      const want = [peak.year, peak.year + 3, peak.year + 8, last.year - 2, last.year];
+      return [...new Set(want)].map((y) => b.find((r) => r.year === y)).filter(Boolean)
+        .map((r) => ({year: r.year, year_be: r.year + 543, births: r.births, pct_of_peak: Math.round(r.births / peak.births * 100)}));
+    }
+  });
+
+  dash.calc('periods', {
+    inputs: ['births'],
+    title: 'จำนวนเกิดเฉลี่ยต่อปี ช่วงละ 5 ปี',
+    description: 'ค่าเฉลี่ยจำนวนเกิดต่อปีในแต่ละช่วง 5 ปี',
+    fn: (births) => {
+      const b = births.map((r) => ({year: +r.year, births: +r.births}));
+      const g = d3.rollups(b, (v) => Math.round(d3.mean(v, (r) => r.births)), (r) => Math.floor((r.year - 2000) / 5));
+      return g.sort((a, c) => a[0] - c[0]).map(([k, avg]) => ({period: (2543 + k * 5) + '–' + (2547 + k * 5), avg_births: avg}));
+    }
+  });
+
+  const text = (name, fn) => dash.draw(name, (el) => {
+    const r = dash.data('latest');
+    el.classList.toggle('dash-skeleton', r.status === 'loading');
+    if (r.status !== 'ok' || !r.data || !r.data[0]) { el.textContent = '—'; return; }
+    fn(el, r.data[0]);
+  });
+  const pill = (el, v, goodWhenUp) => {
+    el.textContent = pct1(v);
+    el.className = 'tb-pill ' + (v < 0 ? 'down ' : 'up ') + ((v >= 0) === goodWhenUp ? 'good' : 'bad');
+  };
+  text('yr_latest', (el, d) => { el.textContent = String(d.year_be); });
+  text('l_year', (el, d) => { el.textContent = String(d.year_be); });
+  text('l_births', (el, d) => { el.textContent = fmt(d.births); });
+  text('l_drop', (el, d) => { el.textContent = d.drop_pct.toFixed(1) + '%'; });
+  text('l_peak', (el, d) => { el.textContent = String(d.peak_year_be); });
+  text('l_neg', (el, d) => { el.textContent = String(d.years_negative); });
+  text('d_ratio', (el, d) => { el.textContent = String(d.births_per_100_deaths); });
+  text('k_births', (el, d) => { el.textContent = fmt(d.births); });
+  text('k_deaths', (el, d) => { el.textContent = fmt(d.deaths); });
+  text('k_chg', (el, d) => pill(el, d.chg_pct, true));
+  text('k_nat', (el, d) => { el.textContent = signed(d.natural); el.className = 'tb-k-val ' + (d.natural < 0 ? 'tb-bad' : 'tb-good'); });
+  text('k_neg', (el, d) => { el.textContent = String(d.years_negative); });
+  text('k_tfr', (el, d) => { el.textContent = d.tfr.toFixed(2); });
+  text('k_tfrpct', (el, d) => { el.textContent = d.tfr_pct_replacement + '%'; });
+  text('dy_year', (el, d) => { el.textContent = String(d.year_be); });
+  text('dy_births', (el, d) => { el.textContent = fmt(d.births_per_day); });
+  text('dy_deaths', (el, d) => { el.textContent = fmt(d.deaths_per_day); });
+  text('dy_hour', (el, d) => { el.textContent = fmt(d.births_per_hour); });
+  text('dy_sec', (el, d) => { el.textContent = String(d.seconds_per_birth); });
+  text('r_peak_year', (el, d) => { el.textContent = String(d.peak_year_be); });
+  text('r_10y_year', (el, d) => { el.textContent = d.base10_year_be == null ? '—' : String(d.base10_year_be); });
+  text('r_tfr', (el, d) => { el.textContent = d.tfr.toFixed(2); });
+  text('g_pct', (el, d) => { el.textContent = d.tfr_pct_replacement + '%'; });
+
+  let dotsShown = false;
+  dash.draw('dots', (el) => {
+    const r = dash.data('latest');
+    const ok = r.status === 'ok' && r.data && r.data[0];
+    const n = ok ? Math.min(100, r.data[0].births_per_100_deaths) : 0;
+    el.classList.toggle('tb-anim', Boolean(ok) && !dotsShown);
+    if (ok) dotsShown = true;
+    el.replaceChildren(...Array.from({length: 100}, (_, i) => {
+      const d = document.createElement('span');
+      d.className = 'tb-dot' + (i < n ? ' on' : '');
+      d.style.setProperty('--i', String(i));
+      return d;
+    }));
+  });
+}
+</script><script>
+{
+  const BE = (y) => y + 543;
+  const NS = 'http://www.w3.org/2000/svg';
+  window.tbState = window.tbState || {from: 2000, metric: 'births'};
+  const inRange = (y) => y >= window.tbState.from;
+  const uid = (p) => p + Math.random().toString(36).slice(2, 9);
+  const mk = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+  const mark = (e, src, field, row) => { e.setAttribute('data-source', src); e.setAttribute('data-field', field); e.setAttribute('data-row', String(row)); };
+  const fmt = (n) => window.tbFmt(n);
+  const thai = (n) => {
+    if (n === 0) return '0';
+    const a = Math.abs(n), s = n < 0 ? '−' : '';
+    const f = (v) => String(+v.toFixed(1));
+    if (a >= 1e6) return s + f(a / 1e6) + ' ล้าน';
+    if (a >= 1e5) return s + f(a / 1e5) + ' แสน';
+    if (a >= 1e4) return s + f(a / 1e4) + ' หมื่น';
+    return s + d3.format(',')(a);
+  };
+  window.tbThai = thai;
+
+  const measure = (svg, str, weight) => {
+    const t = svg.append('text').attr('class', 'tb-lbl').style('font-weight', weight || 400).text(str);
+    const w = t.node().getComputedTextLength ? t.node().getComputedTextLength() : str.length * 7;
+    t.remove();
+    return w || str.length * 7;
+  };
+  const gradient = (svg, stops, vertical) => {
+    const id = uid('tbg');
+    const g = svg.insert('defs', ':first-child').append('linearGradient').attr('id', id)
+      .attr('x1', 0).attr('y1', 0).attr('x2', vertical ? 0 : 1).attr('y2', vertical ? 1 : 0);
+    stops.forEach(([o, c, a]) => g.append('stop').attr('offset', o).style('stop-color', c).style('stop-opacity', a == null ? 1 : a));
+    return 'url(#' + id + ')';
+  };
+  const yAxis = (svg, y, W, m, yfmt) => {
+    const ticks = y.ticks(5);
+    const g = svg.append('g').attr('class', 'tb-axis');
+    const lab = g.selectAll('text').data(ticks).join('text').attr('text-anchor', 'end').attr('dy', '0.32em').text(yfmt);
+    let w = 0;
+    lab.each(function () { w = Math.max(w, this.getComputedTextLength ? this.getComputedTextLength() : 30); });
+    m.l = Math.ceil(w) + 12;
+    lab.attr('x', m.l - 10).attr('y', (d) => y(d));
+    svg.insert('g', ':first-child').selectAll('line').data(ticks).join('line')
+      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d))
+      .style('stroke', (d) => (d === 0 ? 'var(--tb-ink3)' : 'var(--tb-line)'))
+      .style('stroke-dasharray', (d) => (d === 0 ? null : '3 4'))
+      .style('stroke-opacity', (d) => (d === 0 ? 0.55 : 1));
+  };
+  const xLabels = (svg, vals, xpos, H) => {
+    svg.append('g').attr('class', 'tb-axis').selectAll('text').data(vals).join('text')
+      .attr('text-anchor', 'middle').attr('x', xpos).attr('y', H - 8).text((d) => BE(d));
+  };
+  const makeTip = (el) => {
+    const tip = mk('div', 'tb-tip');
+    tip.hidden = true;
+    el.appendChild(tip);
+    return {
+      show(title, rows, foot, ax, W, top) {
+        tip.replaceChildren();
+        const h = mk('div', 'tb-tip-h'); h.textContent = title; tip.appendChild(h);
+        rows.forEach((r) => {
+          const row = mk('div', 'tb-tip-r');
+          const i = mk('i'); i.style.background = r.color;
+          const n = mk('span'); n.textContent = r.name;
+          const v = mk('b'); v.textContent = r.value;
+          row.append(i, n, v); tip.appendChild(row);
+        });
+        if (foot) { const f = mk('div', 'tb-tip-f'); f.textContent = foot; tip.appendChild(f); }
+        tip.hidden = false;
+        const tw = tip.offsetWidth;
+        let left = ax + 16;
+        if (left + tw > W) left = ax - 16 - tw;
+        tip.style.left = Math.max(0, left) + 'px';
+        tip.style.top = top + 'px';
+      },
+      hide() { tip.hidden = true; }
+    };
+  };
+  const placeEnds = (svg, ends, y, x0, top, bottom) => {
+    const items = ends.map((e) => ({...e, py: y(e.y)})).sort((a, c) => a.py - c.py);
+    for (let i = 1; i < items.length; i++) if (items[i].py - items[i - 1].py < 17) items[i].py = items[i - 1].py + 17;
+    const over = items.length ? items[items.length - 1].py - bottom : 0;
+    if (over > 0) items.forEach((it) => { it.py -= over; });
+    items.forEach((it) => {
+      svg.append('text').attr('class', 'tb-lbl').attr('x', x0).attr('y', Math.max(top, it.py)).attr('dy', '0.35em').style('fill', it.color).text(it.text);
+    });
+  };
+  const barPath = (x0, w, yb, yv, r) => {
+    if (Math.abs(yb - yv) < 1) yv = yb - 1;
+    const up = yv < yb;
+    const rr = Math.max(0, Math.min(r, w / 2, Math.abs(yb - yv)));
+    const e = up ? yv + rr : yv - rr;
+    return 'M' + x0 + ',' + yb + 'V' + e + 'Q' + x0 + ',' + yv + ' ' + (x0 + rr) + ',' + yv + 'H' + (x0 + w - rr) + 'Q' + (x0 + w) + ',' + yv + ' ' + (x0 + w) + ',' + e + 'V' + yb + 'Z';
+  };
+  const fail = (el, r) => {
+    el.replaceChildren();
+    el.classList.toggle('dash-skeleton', r.status === 'loading');
+    if (r.status === 'error') { const p = mk('p', 'tb-empty'); p.textContent = 'โหลดข้อมูลของกราฟนี้ไม่สำเร็จ'; el.appendChild(p); }
+  };
+
+  window.tbLine = function (el, o) {
+    const W = el.clientWidth, H = el.clientHeight || 300;
+    el.replaceChildren();
+    const all = o.series.flatMap((s) => s.points);
+    if (W < 60 || !all.length) return;
+    const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', o.label);
+    const m = {t: o.split ? 30 : 20, r: 12, b: 30, l: 0};
+    const ends = W >= 460 && o.ends ? o.ends : [];
+    if (ends.length) m.r = 18 + d3.max(ends, (e) => measure(svg, e.text, 700));
+    const y = d3.scaleLinear().domain([o.yMin ?? 0, o.yMax ?? d3.max(all, (d) => d.y) * 1.06]).nice().range([H - m.b, m.t]);
+    yAxis(svg, y, W, m, o.yfmt);
+    const x = d3.scaleLinear().domain(o.xDomain || d3.extent(all, (d) => d.x)).range([m.l + 8, W - m.r]);
+    xLabels(svg, x.ticks(Math.max(3, Math.floor((W - m.l - m.r) / 66))).filter(Number.isInteger), (d) => x(d), H);
+    if (o.split) {
+      const sx = x(o.split);
+      svg.append('rect').attr('x', sx).attr('y', m.t).attr('width', Math.max(0, W - m.r - sx)).attr('height', H - m.b - m.t).style('fill', 'var(--tb-lav)').style('opacity', 0.18);
+      svg.append('line').attr('x1', sx).attr('x2', sx).attr('y1', m.t - 8).attr('y2', H - m.b).style('stroke', 'var(--tb-ink3)').style('stroke-dasharray', '2 3');
+      svg.append('text').attr('class', 'tb-svgt').attr('x', sx - 6).attr('y', m.t - 12).attr('text-anchor', 'end').text('ข้อมูลจริง');
+      svg.append('text').attr('class', 'tb-svgt').attr('x', sx + 6).attr('y', m.t - 12).style('font-weight', 600).style('fill', 'var(--tb-violet-ink)').text('ค่าจำลอง');
+    }
+    (o.gaps || []).forEach((g) => {
+      const mb = new Map(g.b.map((p) => [p.x, p.y]));
+      const pts = g.a.filter((p) => mb.has(p.x)).map((p) => ({x: p.x, a: p.y, b: mb.get(p.x)}));
+      const ar = d3.area().defined((d) => d.b >= d.a).x((d) => x(d.x)).y0((d) => y(d.a)).y1((d) => y(d.b));
+      svg.append('path').attr('d', ar(pts)).style('fill', 'var(--tb-rose)').style('opacity', 0.13);
+    });
+    if (o.ref) {
+      const ry = y(o.ref.y);
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', ry).attr('y2', ry).style('stroke', 'var(--tb-ink3)').style('stroke-dasharray', '5 4');
+      svg.append('text').attr('class', 'tb-lbl').attr('x', W - m.r).attr('y', ry - 7).attr('text-anchor', 'end').style('fill', 'var(--tb-ink2)').style('font-weight', 600).text(o.ref.label);
+    }
+    (o.marks || []).forEach((mm) => {
+      const mx = x(mm.x);
+      svg.append('line').attr('x1', mx).attr('x2', mx).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--tb-rose)').style('stroke-dasharray', '3 3').style('stroke-opacity', 0.7);
+      const right = mx > (m.l + W - m.r) / 2;
+      svg.append('text').attr('class', 'tb-lbl').attr('x', right ? mx - 6 : mx + 6).attr('y', m.t + 4).attr('dy', '0.7em')
+        .attr('text-anchor', right ? 'end' : 'start').style('fill', 'var(--tb-bad-ink)').style('font-weight', 600).text(mm.text);
+    });
+    o.series.filter((s) => s.area).forEach((s) => {
+      const fill = gradient(svg, [[0, s.color, 0.26], [1, s.color, 0]], true);
+      svg.append('path').attr('d', d3.area().x((d) => x(d.x)).y0(H - m.b).y1((d) => y(d.y))(s.points)).style('fill', fill);
+    });
+    const line = d3.line().x((d) => x(d.x)).y((d) => y(d.y));
+    o.series.forEach((s) => {
+      svg.append('path').attr('d', line(s.points)).style('fill', 'none').style('stroke', s.color)
+        .style('stroke-width', s.width || 2.5).style('stroke-dasharray', s.dash || null)
+        .style('stroke-linejoin', 'round').style('stroke-linecap', 'round');
+    });
+    o.series.filter((s) => s.dot && s.points.length).forEach((s) => {
+      const p = s.points[s.points.length - 1];
+      svg.append('circle').attr('cx', x(p.x)).attr('cy', y(p.y)).attr('r', 4.5).style('fill', s.color).style('stroke', 'var(--tb-card)').style('stroke-width', 2.5);
+    });
+    (o.starts || []).forEach((st) => {
+      svg.append('text').attr('class', 'tb-lbl').attr('x', x(st.x) + 6).attr('y', y(st.y) - 10).style('fill', st.color).text(st.text);
+    });
+    if (ends.length) placeEnds(svg, ends, y, W - m.r + 10, m.t, H - m.b);
+
+    const xs = [...new Set(all.map((d) => d.x))].sort((a, c) => a - c);
+    const rule = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--tb-ink3)').style('stroke-dasharray', '3 3').style('opacity', 0);
+    const dots = svg.append('g');
+    const tip = makeTip(el);
+    const hide = () => { tip.hide(); rule.style('opacity', 0); dots.selectAll('*').remove(); };
+    svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', Math.max(0, W - m.l - m.r + 10)).attr('height', H)
+      .style('fill', 'transparent').style('touch-action', 'pan-y')
+      .on('pointermove pointerdown', (ev) => {
+        const [px] = d3.pointer(ev);
+        const xv = x.invert(px);
+        const k = xs.reduce((best, v) => (Math.abs(v - xv) < Math.abs(best - xv) ? v : best), xs[0]);
+        const rows = o.series.filter((s) => !s.noTip).map((s) => ({s, p: s.points.find((p) => p.x === k)}))
+          .filter((r, i, a) => r.p && a.findIndex((q) => q.p && q.s.name === r.s.name) === i);
+        if (!rows.length) return hide();
+        rule.attr('x1', x(k)).attr('x2', x(k)).style('opacity', 1);
+        dots.selectAll('circle').data(rows).join('circle').attr('cx', x(k)).attr('cy', (r) => y(r.p.y)).attr('r', 4.5)
+          .style('fill', (r) => r.s.color).style('stroke', 'var(--tb-card)').style('stroke-width', 2);
+        const title = 'พ.ศ. ' + BE(k) + (o.split && k > o.split ? ' (จำลอง)' : '');
+        tip.show(title, rows.map((r) => ({name: r.s.name, color: r.s.color, value: o.tipfmt(r.p.y)})), o.tipExtra ? o.tipExtra(k) : '', x(k), W, m.t);
+      })
+      .on('pointerleave', hide);
+  };
+
+  window.tbBars = function (el, o) {
+    const W = el.clientWidth, H = el.clientHeight || 300;
+    el.replaceChildren();
+    if (W < 60 || !o.data.length) return;
+    const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', o.label);
+    const m = {t: 28, r: 10, b: 30, l: 0};
+    const lo = Math.min(0, d3.min(o.data, (d) => d.y)), hi = Math.max(0, d3.max(o.data, (d) => d.y));
+    const y = d3.scaleLinear().domain([lo * 1.14, (hi * 1.1) || 1]).nice().range([H - m.b, m.t]);
+    yAxis(svg, y, W, m, o.yfmt);
+    const x = d3.scaleBand().domain(o.data.map((d) => d.x)).range([m.l + 4, W - m.r]).paddingInner(0.24).paddingOuter(0.12);
+    const xs = o.data.map((d) => d.x);
+    const step = Math.max(1, Math.ceil(46 / x.step()));
+    xLabels(svg, xs.filter((v, i) => (xs.length - 1 - i) % step === 0), (d) => x(d) + x.bandwidth() / 2, H);
+    if (o.ref != null && o.ref <= y.domain()[1]) {
+      const ry = y(o.ref);
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', ry).attr('y2', ry).style('stroke', 'var(--tb-ink3)').style('stroke-dasharray', '5 4');
+    }
+    const y0 = y(0), bw = x.bandwidth(), rad = Math.min(5, bw / 3);
+    const bars = svg.append('g').selectAll('path').data(o.data).join('path')
+      .attr('d', (d) => barPath(x(d.x), bw, y0, y(d.y), rad))
+      .style('fill', o.fill).style('transition', 'opacity .12s');
+    const lab = (d, txt, color) => {
+      const cx = x(d.x) + bw / 2;
+      const t = svg.append('text').attr('class', 'tb-lbl').attr('text-anchor', 'middle').attr('x', cx)
+        .attr('y', d.y >= 0 ? y(d.y) - 8 : y(d.y) + 18).style('fill', color || 'var(--color-fg)').text(txt);
+      const tw = t.node().getComputedTextLength ? t.node().getComputedTextLength() : 0;
+      if (cx + tw / 2 > W - m.r) t.attr('text-anchor', 'end').attr('x', W - m.r);
+      if (cx - tw / 2 < m.l) t.attr('text-anchor', 'start').attr('x', m.l + 2);
+    };
+    const last = o.data[o.data.length - 1];
+    if (o.peakText) {
+      const peak = o.data.reduce((p, d) => (d.y > p.y ? d : p), o.data[0]);
+      if (peak !== last && W >= 360) lab(peak, o.peakText(peak), 'var(--tb-ink2)');
+    }
+    if (o.data.length > 12 && last.y >= 0) {
+      const near = o.data.slice(-3), top = Math.max(...near.map((d) => d.y));
+      svg.append('text').attr('class', 'tb-lbl').attr('text-anchor', 'end').attr('x', W - m.r).attr('y', y(top) - 8)
+        .style('fill', o.lastColor || 'var(--color-fg)').text(o.fmt(last.y));
+    } else lab(last, o.fmt(last.y), o.lastColor);
+    const tip = makeTip(el);
+    svg.append('g').selectAll('rect').data(o.data).join('rect')
+      .attr('x', (d) => x(d.x) - (x.step() - bw) / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent').style('touch-action', 'pan-y')
+      .on('pointerenter pointerdown', (ev, d) => {
+        bars.style('opacity', (q) => (q === d ? 1 : 0.45));
+        tip.show('พ.ศ. ' + BE(d.x), [{name: o.name, color: o.swatch(d), value: o.fmt(d.y) + ' คน'}], o.tipFoot ? o.tipFoot(d) : '', x(d.x) + bw / 2, W, m.t);
+      })
+      .on('pointerleave', () => { bars.style('opacity', 1); tip.hide(); });
+  };
+
+  const spark = (el, pts, o) => {
+    el.replaceChildren();
+    el.classList.remove('dash-skeleton');
+    const W = el.clientWidth, H = el.clientHeight || 48;
+    if (W < 40 || pts.length < 2) return;
+    const svg = d3.select(el).append('svg').attr('aria-hidden', 'true');
+    const x = d3.scaleLinear().domain(d3.extent(pts, (d) => d.x)).range([3, W - 6]);
+    const ys = pts.map((d) => d.y).concat(o.ref != null ? [o.ref] : []).concat(o.bars ? [0] : []);
+    const y = d3.scaleLinear().domain(d3.extent(ys)).range([H - 3, 6]);
+    if (o.ref != null) svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y(o.ref)).attr('y2', y(o.ref)).style('stroke', 'var(--tb-ink3)').style('stroke-dasharray', '3 3').style('stroke-opacity', 0.7);
+    if (o.bars) {
+      const bw = Math.max(1.5, (W - 9) / pts.length - 2);
+      svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--tb-ink3)').style('stroke-opacity', 0.5);
+      svg.append('g').selectAll('rect').data(pts).join('rect')
+        .attr('x', (d) => x(d.x) - bw / 2).attr('width', bw)
+        .attr('y', (d) => Math.min(y(d.y), y(0))).attr('height', (d) => Math.max(1, Math.abs(y(d.y) - y(0)))).attr('rx', 1)
+        .style('fill', (d) => (d.y < 0 ? 'var(--tb-rose)' : 'var(--tb-sage)'));
+      return;
+    }
+    if (o.area) {
+      const fill = gradient(svg, [[0, o.color, 0.28], [1, o.color, 0]], true);
+      svg.append('path').attr('d', d3.area().x((d) => x(d.x)).y0(H).y1((d) => y(d.y))(pts)).style('fill', fill);
+    }
+    svg.append('path').attr('d', d3.line().x((d) => x(d.x)).y((d) => y(d.y))(pts))
+      .style('fill', 'none').style('stroke', o.color).style('stroke-width', 2).style('stroke-linejoin', 'round').style('stroke-linecap', 'round');
+    const l = pts[pts.length - 1];
+    svg.append('circle').attr('cx', x(l.x)).attr('cy', y(l.y)).attr('r', 3.5).style('fill', o.color).style('stroke', 'var(--tb-card)').style('stroke-width', 2);
+  };
+  const birthsRows = () => {
+    const r = dash.data('births');
+    return r.status === 'ok' ? r.data.map((d) => ({x: +d.year, b: +d.births, dd: +d.deaths})).sort((a, c) => a.x - c.x) : null;
+  };
+  dash.draw('sp_births', (el) => { const R = birthsRows(); if (!R) return fail(el, dash.data('births')); spark(el, R.map((d) => ({x: d.x, y: d.b})), {color: 'var(--tb-pink)', area: true}); });
+  dash.draw('sp_deaths', (el) => { const R = birthsRows(); if (!R) return fail(el, dash.data('births')); spark(el, R.map((d) => ({x: d.x, y: d.dd})), {color: 'var(--tb-mauve)', area: true}); });
+  dash.draw('sp_nat', (el) => { const R = birthsRows(); if (!R) return fail(el, dash.data('births')); spark(el, R.map((d) => ({x: d.x, y: d.b - d.dd})), {bars: true}); });
+  dash.draw('sp_tfr', (el) => {
+    const r = dash.data('tfr');
+    if (r.status !== 'ok') return fail(el, r);
+    spark(el, r.data.map((d) => ({x: +d.year, y: +d.tfr})).sort((a, c) => a.x - c.x), {color: 'var(--tb-violet)', area: true, ref: 2.1});
+  });
+
+  const span = (vals) => (vals.length ? (Math.min(...vals) + 543) + '–' + (Math.max(...vals) + 543) : '—');
+  dash.draw('rng', (el) => { const R = birthsRows(); el.textContent = R ? span(R.map((d) => d.x).filter(inRange)) : '—'; });
+  dash.draw('rng_all', (el) => { const R = birthsRows(); el.textContent = R ? span(R.map((d) => d.x)) : '—'; });
+  dash.draw('rng_tfr', (el) => { const r = dash.data('tfr'); el.textContent = r.status === 'ok' ? span(r.data.map((d) => +d.year)) : '—'; });
+
+  dash.draw('funnel', (el) => {
+    const r = dash.data('funnel');
+    el.classList.toggle('dash-skeleton', r.status === 'loading');
+    el.replaceChildren();
+    if (r.status !== 'ok' || !r.data.length) return;
+    const n = r.data.length;
+    r.data.forEach((d, i) => {
+      const t = n > 1 ? i / (n - 1) : 0;
+      const row = mk('div', 'tb-frow');
+      const yr = mk('div', 'yr'); yr.textContent = 'พ.ศ. ' + d.year_be;
+      const bar = mk('div', 'bar');
+      const fill = mk('i');
+      fill.style.width = d.pct_of_peak + '%';
+      fill.style.background = 'linear-gradient(90deg,color-mix(in srgb,var(--tb-rose) ' + Math.round(100 - 60 * t) + '%,var(--tb-side1)),color-mix(in srgb,var(--tb-rose) ' + Math.max(0, Math.round(70 - 60 * t)) + '%,var(--tb-side1)))';
+      const pc = mk('span'); pc.textContent = d.pct_of_peak + '%'; mark(pc, 'funnel', 'pct_of_peak', i);
+      fill.appendChild(pc); bar.appendChild(fill);
+      const val = mk('div', 'val');
+      const nb = mk('b'); nb.textContent = fmt(d.births); mark(nb, 'funnel', 'births', i);
+      const unit = mk('small'); unit.textContent = 'คน';
+      val.append(nb, unit);
+      row.append(yr, bar, val);
+      el.appendChild(row);
+    });
+  });
+
+  dash.draw('periods', (el) => {
+    const r = dash.data('periods');
+    el.classList.toggle('dash-skeleton', r.status === 'loading');
+    el.replaceChildren();
+    if (r.status !== 'ok' || !r.data.length) return;
+    const mx = d3.max(r.data, (d) => d.avg_births);
+    r.data.forEach((d, i) => {
+      const li = mk('li', i === r.data.length - 1 ? 'last' : '');
+      const lab = mk('div', 'lab');
+      const a = mk('span'); a.textContent = 'พ.ศ. ' + d.period;
+      lab.appendChild(a);
+      const v = mk('b'); v.textContent = fmt(d.avg_births); mark(v, 'periods', 'avg_births', i);
+      lab.appendChild(v);
+      const tr = mk('div', 'track');
+      const f = mk('i'); f.style.width = (d.avg_births / mx * 100).toFixed(1) + '%';
+      tr.appendChild(f);
+      li.append(lab, tr);
+      el.appendChild(li);
+    });
+  });
+
+  const ring = (name, field, c1, c2) => dash.draw(name, (el) => {
+    const r = dash.data('latest');
+    const v = r.status === 'ok' && r.data && r.data[0] ? r.data[0][field] : null;
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('viewBox', '0 0 100 100').attr('aria-hidden', 'true');
+    const stroke = gradient(svg, [[0, c1], [1, c2]], false);
+    svg.append('circle').attr('cx', 50).attr('cy', 50).attr('r', 42).style('fill', 'none').style('stroke', 'var(--tb-ringbg)').style('stroke-width', 9);
+    if (v != null) {
+      const C = 2 * Math.PI * 42;
+      svg.append('circle').attr('cx', 50).attr('cy', 50).attr('r', 42).attr('transform', 'rotate(-90 50 50)')
+        .attr('stroke-dasharray', (Math.min(100, v) / 100 * C).toFixed(1) + ' ' + C.toFixed(1))
+        .style('fill', 'none').style('stroke', stroke).style('stroke-width', 9).style('stroke-linecap', 'round');
+    }
+    const b = mk('b'); b.textContent = v == null ? '—' : v + '%';
+    el.appendChild(b);
+  });
+  ring('ring_peak', 'pct_of_peak', 'var(--tb-pink)', 'var(--tb-rose)');
+  ring('ring_10y', 'pct_vs_10y', 'var(--tb-violet)', 'var(--tb-pink)');
+  ring('ring_tfr', 'tfr_pct_replacement', 'var(--tb-mauve)', 'var(--tb-violet)');
+
+  dash.draw('gauge', (el) => {
+    const r = dash.data('latest');
+    el.replaceChildren();
+    const W = el.clientWidth, H = el.clientHeight || 200;
+    if (W < 120) return;
+    const MAX = 3, REP = 2.1;
+    const rad = Math.max(44, Math.min(W / 2 - 46, H - 92)), cx = W / 2, cy = 28 + rad;
+    const ang = (v) => Math.PI * (1 - Math.max(0, Math.min(MAX, v)) / MAX);
+    const pt = (v, rr) => [cx + rr * Math.cos(ang(v)), cy - rr * Math.sin(ang(v))];
+    const arc = (v0, v1, rr) => { const p0 = pt(v0, rr), p1 = pt(v1, rr); return 'M' + p0[0] + ',' + p0[1] + ' A' + rr + ',' + rr + ' 0 0 1 ' + p1[0] + ',' + p1[1]; };
+    const svg = d3.select(el).append('svg');
+    const stroke = gradient(svg, [[0, 'var(--tb-pink)'], [1, 'var(--tb-violet)']], false);
+    svg.append('path').attr('d', arc(0, MAX, rad)).style('fill', 'none').style('stroke', 'var(--tb-ringbg)').style('stroke-width', 14).style('stroke-linecap', 'round');
+    svg.append('path').attr('d', arc(REP, MAX, rad)).style('fill', 'none').style('stroke', 'color-mix(in srgb,var(--tb-sage) 45%,var(--color-panel))').style('stroke-width', 14).style('stroke-linecap', 'round');
+    for (let i = 0; i <= MAX * 2; i++) {
+      const t = i / 2, major = i % 2 === 0;
+      const a = pt(t, rad + 11), b = pt(t, rad + (major ? 17 : 14));
+      svg.append('line').attr('x1', a[0]).attr('y1', a[1]).attr('x2', b[0]).attr('y2', b[1]).style('stroke', 'var(--tb-ink3)').style('stroke-width', major ? 1.5 : 1).style('stroke-opacity', major ? 0.85 : 0.5);
+    }
+    [[0, '0'], [1, '1'], [3, '3']].forEach(([t, s]) => {
+      const p = pt(t, rad + 28);
+      svg.append('text').attr('class', 'tb-svgt').attr('x', p[0]).attr('y', p[1]).attr('dy', '0.35em').attr('text-anchor', 'middle').text(s);
+    });
+    const v = r.status === 'ok' && r.data && r.data[0] ? r.data[0].tfr : null;
+    if (v != null) {
+      svg.append('path').attr('d', arc(0, v, rad)).style('fill', 'none').style('stroke', stroke).style('stroke-width', 14).style('stroke-linecap', 'round');
+      const n = pt(v, rad - 24);
+      svg.append('line').attr('x1', cx).attr('y1', cy).attr('x2', n[0]).attr('y2', n[1]).style('stroke', 'var(--color-fg)').style('stroke-width', 2.5).style('stroke-linecap', 'round');
+    }
+    svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 6).style('fill', 'var(--color-fg)').style('stroke', 'var(--tb-card)').style('stroke-width', 2);
+    const m1 = pt(REP, rad - 10), m2 = pt(REP, rad + 18);
+    svg.append('line').attr('x1', m1[0]).attr('y1', m1[1]).attr('x2', m2[0]).attr('y2', m2[1]).style('stroke', 'var(--color-fg)').style('stroke-width', 2.5).style('stroke-linecap', 'round');
+    const lp = pt(REP, rad + 30);
+    const rt = svg.append('text').attr('class', 'tb-lbl').attr('x', lp[0]).attr('y', lp[1]).attr('dy', '0.35em').style('fill', 'var(--color-fg)').text('ทดแทน 2.1');
+    const tw = rt.node().getComputedTextLength ? rt.node().getComputedTextLength() : 0;
+    if (lp[0] + tw > W - 2) rt.attr('x', W - 2 - tw);
+    svg.append('text').attr('x', cx).attr('y', cy + 36).attr('text-anchor', 'middle').style('fill', 'var(--color-fg)').style('font-size', '28px').style('font-weight', 700).text(v == null ? '—' : v.toFixed(2));
+    svg.append('text').attr('class', 'tb-svgt').attr('x', cx).attr('y', cy + 56).attr('text-anchor', 'middle').text('บุตรต่อสตรี 1 คน');
+  });
+
+  dash.draw('combo', (el) => {
+    const R = birthsRows();
+    if (!R) return fail(el, dash.data('births'));
+    el.classList.remove('dash-skeleton');
+    const D = R.filter((d) => inRange(d.x));
+    el.replaceChildren();
+    const W = el.clientWidth, H = el.clientHeight || 360;
+    if (W < 60 || !D.length) return;
+    const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'กราฟแท่งจำนวนเกิดรายปีพร้อมเส้นจำนวนตาย');
+    const last = D[D.length - 1];
+    const endTxt = 'ตาย ' + fmt(last.dd), endTxtB = 'เกิด ' + fmt(last.b);
+    const m = {t: 28, r: W >= 460 ? 18 + Math.max(measure(svg, endTxt, 700), measure(svg, endTxtB, 700)) : 10, b: 30, l: 0};
+    const y = d3.scaleLinear().domain([0, d3.max(D, (d) => Math.max(d.b, d.dd)) * 1.1]).nice().range([H - m.b, m.t]);
+    yAxis(svg, y, W, m, thai);
+    const x = d3.scaleBand().domain(D.map((d) => d.x)).range([m.l + 4, W - m.r]).paddingInner(0.26).paddingOuter(0.12);
+    const bw = x.bandwidth(), cx = (v) => x(v) + bw / 2;
+    const step = Math.max(1, Math.ceil(46 / x.step()));
+    xLabels(svg, D.map((d) => d.x).filter((v, i) => (D.length - 1 - i) % step === 0), (d) => cx(d), H);
+    const neg = D.filter((d) => d.b < d.dd);
+    if (neg.length) {
+      svg.insert('g', ':first-child').selectAll('rect').data(neg).join('rect')
+        .attr('x', (d) => x(d.x) - (x.step() - bw) / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b)
+        .style('fill', 'var(--tb-rose)').style('opacity', 0.08);
+      const first = neg[0], lastN = neg[neg.length - 1];
+      const bandR = x(lastN.x) + bw + (x.step() - bw) / 2;
+      svg.append('text').attr('class', 'tb-lbl').attr('x', bandR - 4).attr('y', m.t - 10).attr('text-anchor', 'end')
+        .style('fill', 'var(--tb-bad-ink)').style('font-weight', 600).text('ตายมากกว่าเกิด ตั้งแต่ พ.ศ. ' + BE(first.x));
+    }
+    const fill = gradient(svg, [[0, 'var(--tb-pink)'], [1, 'var(--tb-violet)']], true);
+    const y0 = y(0), rad = Math.min(5, bw / 3);
+    const bars = svg.append('g').selectAll('path').data(D).join('path')
+      .attr('d', (d) => barPath(x(d.x), bw, y0, y(d.b), rad)).style('fill', fill).style('transition', 'opacity .12s');
+    svg.append('path').attr('d', d3.line().x((d) => cx(d.x)).y((d) => y(d.dd))(D))
+      .style('fill', 'none').style('stroke', 'var(--tb-mauve)').style('stroke-width', 2.5).style('stroke-linejoin', 'round');
+    svg.append('g').selectAll('circle').data(D).join('circle').attr('cx', (d) => cx(d.x)).attr('cy', (d) => y(d.dd))
+      .attr('r', Math.min(4, Math.max(2.5, bw / 5))).style('fill', 'var(--tb-card)').style('stroke', 'var(--tb-mauve)').style('stroke-width', 2);
+    if (W >= 460) {
+      placeEnds(svg, [{text: endTxt, y: last.dd, color: 'var(--tb-mauve-ink)'}, {text: endTxtB, y: last.b, color: 'var(--tb-pink-ink)'}], y, W - m.r + 10, m.t, H - m.b);
+    }
+    const tip = makeTip(el);
+    svg.append('g').selectAll('rect').data(D).join('rect')
+      .attr('x', (d) => x(d.x) - (x.step() - bw) / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent').style('touch-action', 'pan-y')
+      .on('pointerenter pointerdown', (ev, d) => {
+        bars.style('opacity', (q) => (q === d ? 1 : 0.5));
+        tip.show('พ.ศ. ' + BE(d.x), [
+          {name: 'เกิด', color: 'var(--tb-pink)', value: fmt(d.b) + ' คน'},
+          {name: 'ตาย', color: 'var(--tb-mauve)', value: fmt(d.dd) + ' คน'}
+        ], 'เกิด − ตาย: ' + window.tbSigned(d.b - d.dd), cx(d.x), W, m.t);
+      })
+      .on('pointerleave', () => { bars.style('opacity', 1); tip.hide(); });
+  });
+
+  dash.draw('trend', (el) => {
+    const R = birthsRows();
+    if (!R) return fail(el, dash.data('births'));
+    el.classList.remove('dash-skeleton');
+    const rows = R.filter((d) => inRange(d.x));
+    if (!rows.length) return;
+    const B = rows.map((d) => ({x: d.x, y: d.b})), D = rows.map((d) => ({x: d.x, y: d.dd}));
+    let k = rows.length;
+    while (k > 0 && rows[k - 1].b < rows[k - 1].dd) k--;
+    const cross = k > 0 && k < rows.length ? rows[k].x : null;
+    const last = rows[rows.length - 1];
+    window.tbLine(el, {
+      label: 'กราฟเส้นจำนวนเกิดและตายของไทย จำนวนเกิดลดลงและต่ำกว่าจำนวนตายตั้งแต่ พ.ศ. 2564',
+      series: [{name: 'เกิด', color: 'var(--tb-pink)', points: B, area: true, dot: true}, {name: 'ตาย', color: 'var(--tb-mauve)', points: D, dot: true}],
+      gaps: [{a: B, b: D}], yfmt: thai, tipfmt: (v) => fmt(v) + ' คน',
+      marks: cross ? [{x: cross, text: 'เส้นตัดกัน พ.ศ. ' + BE(cross)}] : [],
+      ends: [{text: 'เกิด ' + fmt(last.b), y: last.b, color: 'var(--tb-pink-ink)'}, {text: 'ตาย ' + fmt(last.dd), y: last.dd, color: 'var(--tb-mauve-ink)'}],
+      tipExtra: (yr) => { const d = rows.find((q) => q.x === yr); return d ? 'เกิด − ตาย: ' + window.tbSigned(d.b - d.dd) : ''; }
+    });
+  });
+
+  dash.draw('tfr', (el) => {
+    const r = dash.data('tfr');
+    if (r.status !== 'ok') return fail(el, r);
+    el.classList.remove('dash-skeleton');
+    const P = r.data.map((d) => ({x: +d.year, y: +d.tfr})).sort((a, c) => a.x - c.x);
+    if (!P.length) return;
+    const first = P[0], last = P[P.length - 1];
+    window.tbLine(el, {
+      label: 'กราฟเส้นอัตราเจริญพันธุ์รวมของไทย ลดจากราว 6.3 ในปี 2503 เหลือ 1.2 ในปี 2567',
+      series: [{name: 'TFR', color: 'var(--tb-violet)', points: P, area: true, dot: true}],
+      ref: {y: 2.1, label: 'ระดับทดแทน 2.1'}, yMax: 7,
+      starts: [{x: first.x, y: first.y, text: first.y.toFixed(2), color: 'var(--tb-violet-ink)'}],
+      ends: [{text: last.y.toFixed(2), y: last.y, color: 'var(--tb-violet-ink)'}],
+      yfmt: (v) => d3.format('.0f')(v), tipfmt: (v) => v.toFixed(2) + ' คน'
+    });
+  });
+
+  dash.draw('bbars', (el) => {
+    const R = birthsRows();
+    if (!R) return fail(el, dash.data('births'));
+    el.classList.remove('dash-skeleton');
+    const met = window.tbState.metric === 'deaths' ? 'deaths' : 'births';
+    const D = R.filter((d) => inRange(d.x)).map((d) => ({x: d.x, y: met === 'births' ? d.b : d.dd}));
+    if (!D.length) return;
+    const lastX = D[D.length - 1].x;
+    const isB = met === 'births';
+    const svgFill = (d) => (d.x === lastX ? (isB ? 'var(--tb-pink)' : 'var(--tb-mauve)') : (isB ? 'var(--tb-soft)' : 'var(--tb-mauve-soft)'));
+    window.tbBars(el, {
+      label: 'กราฟแท่งจำนวน' + (isB ? 'เด็กเกิด' : 'ผู้เสียชีวิต') + 'รายปีของไทย', data: D, name: isB ? 'เกิด' : 'ตาย',
+      ref: 500000, yfmt: thai, fmt: (v) => fmt(v),
+      fill: (d) => svgFill(d), swatch: (d) => svgFill(d), lastColor: isB ? 'var(--tb-pink-ink)' : 'var(--tb-mauve-ink)',
+      peakText: (d) => 'สูงสุด ' + fmt(d.y)
+    });
+  });
+
+  dash.draw('nbars', (el) => {
+    const R = birthsRows();
+    if (!R) return fail(el, dash.data('births'));
+    el.classList.remove('dash-skeleton');
+    const D = R.filter((d) => inRange(d.x)).map((d) => ({x: d.x, y: d.b - d.dd, b: d.b, dd: d.dd}));
+    if (!D.length) return;
+    const col = (d) => (d.y < 0 ? 'var(--tb-rose)' : 'var(--tb-sage)');
+    window.tbBars(el, {
+      label: 'กราฟแท่งผลต่างจำนวนเกิดลบจำนวนตายรายปี ติดลบตั้งแต่ พ.ศ. 2564', data: D, name: 'เกิด − ตาย',
+      yfmt: thai, fmt: (v) => window.tbSigned(v), fill: col, swatch: col, lastColor: 'var(--tb-bad-ink)',
+      tipFoot: (d) => 'เกิด ' + fmt(d.b) + ' · ตาย ' + fmt(d.dd)
+    });
+  });
+
+  dash.draw('rows', (tb) => {
+    const R = birthsRows();
+    tb.replaceChildren();
+    if (!R) return;
+    const shown = R.filter((d) => inRange(d.x)).reverse();
+    const mb = d3.max(shown, (d) => d.b) || 1, md = d3.max(shown, (d) => d.dd) || 1;
+    shown.forEach((d) => {
+      const tr = mk('tr');
+      const td = (cls) => { const c = mk('td', cls); tr.appendChild(c); return c; };
+      td().textContent = String(d.x);
+      td('tb-muted').textContent = String(d.x + 543);
+      const bar = (v, mx, color) => {
+        const c = td(); const w = mk('span', 'tb-db'); const i = mk('i');
+        i.style.width = (v / mx * 100).toFixed(1) + '%'; i.style.background = color;
+        const s = mk('span'); s.textContent = fmt(v);
+        w.append(i, s); c.appendChild(w);
+      };
+      bar(d.b, mb, 'color-mix(in srgb,var(--tb-pink) 22%,transparent)');
+      bar(d.dd, md, 'color-mix(in srgb,var(--tb-mauve) 26%,transparent)');
+      const n = td(); const p = mk('span', 'tb-pill ' + (d.b - d.dd < 0 ? 'bad' : 'good')); p.textContent = window.tbSigned(d.b - d.dd); n.appendChild(p);
+      tb.appendChild(tr);
+    });
+  });
+}
+</script><script>
+{
+  const TARGET_YEAR = 2035, END = 2050, FLOOR = 400000;
+  const val = (id) => { const e = document.getElementById(id); return e ? +e.value : NaN; };
+
+  const simulate = () => {
+    const b = dash.data('births'), t = dash.data('tfr');
+    if (b.status !== 'ok' || t.status !== 'ok' || !b.data.length || !t.data.length) return null;
+    const hist = b.data.map((d) => ({year: +d.year, births: +d.births, deaths: +d.deaths})).sort((a, c) => a.year - c.year);
+    const tl = t.data.map((d) => ({year: +d.year, tfr: +d.tfr})).sort((a, c) => a.year - c.year);
+    const last = hist[hist.length - 1], tfr0 = tl[tl.length - 1].tfr;
+    const target = val('sim-tfr'), wd = val('sim-w') / 100, dg = val('sim-d') / 100;
+    const proj = [];
+    for (let y = last.year; y <= END; y++) {
+      const k = y - last.year;
+      const tf = tfr0 + (target - tfr0) * Math.min(1, k / (TARGET_YEAR - last.year));
+      proj.push({year: y, tfr: tf, births: last.births * (tf / tfr0) * Math.pow(1 - wd, k), deaths: last.deaths * Math.pow(1 + dg, k)});
+    }
+    return {hist, proj, last};
+  };
+
+  const stat = (name, fn) => dash.draw(name, (el) => {
+    const s = simulate();
+    if (!s) { el.textContent = '—'; return; }
+    fn(el, s);
+  });
+  stat('s_b2050', (el, s) => { el.textContent = window.tbFmt(s.proj[s.proj.length - 1].births); });
+  stat('s_chg', (el, s) => {
+    const c = s.proj[s.proj.length - 1].births / s.last.births - 1;
+    el.textContent = (c < 0 ? '-' : '+') + Math.abs(c * 100).toFixed(0) + '%';
+    el.className = c < 0 ? 'tb-bad' : 'tb-good';
+  });
+  stat('s_cum', (el, s) => {
+    const c = s.proj.slice(1).reduce((a, p) => a + p.births - p.deaths, 0);
+    el.textContent = (c < 0 ? '-' : '+') + d3.format('.2~s')(Math.abs(c)).replace('M', ' ล้าน').replace('k', 'K');
+    el.className = c < 0 ? 'tb-bad' : 'tb-good';
+  });
+  stat('s_below', (el, s) => {
+    const all = s.hist.concat(s.proj.slice(1));
+    const f = all.find((p) => p.births < FLOOR);
+    el.textContent = f ? 'พ.ศ. ' + (f.year + 543) : 'ไม่ต่ำกว่า';
+  });
+
+  dash.draw('o_tfr', (el) => { el.textContent = val('sim-tfr').toFixed(2); });
+  dash.draw('o_w', (el) => { el.textContent = val('sim-w').toFixed(1) + '%'; });
+  dash.draw('o_d', (el) => { el.textContent = val('sim-d').toFixed(1) + '%'; });
+
+  dash.draw('sim', (el) => {
+    const s = simulate();
+    if (!s) {
+      const r = dash.data('births'), t = dash.data('tfr');
+      el.replaceChildren();
+      el.classList.toggle('dash-skeleton', r.status === 'loading' || t.status === 'loading');
+      return;
+    }
+    el.classList.remove('dash-skeleton');
+    const H = s.hist.filter((d) => d.year >= 2010);
+    const hb = H.map((d) => ({x: d.year, y: d.births})), hd = H.map((d) => ({x: d.year, y: d.deaths}));
+    const pb = s.proj.map((d) => ({x: d.year, y: d.births})), pd = s.proj.map((d) => ({x: d.year, y: d.deaths}));
+    const lastX = s.last.year, pl = s.proj[s.proj.length - 1];
+    window.tbLine(el, {
+      label: 'กราฟจำลองจำนวนเกิดและตายของไทยถึง พ.ศ. 2593 ตามสมมติฐานที่เลือก',
+      series: [
+        {name: 'เกิด', color: 'var(--tb-pink)', points: hb},
+        {name: 'ตาย', color: 'var(--tb-mauve)', points: hd},
+        {name: 'เกิด', color: 'var(--tb-pink)', points: pb, dash: '6 5', dot: true},
+        {name: 'ตาย', color: 'var(--tb-mauve)', points: pd, dash: '6 5', dot: true}
+      ],
+      gaps: [{a: hb.concat(pb.slice(1)), b: hd.concat(pd.slice(1))}],
+      split: lastX, xDomain: [2010, END],
+      ends: [{text: 'เกิด ' + window.tbFmt(pl.births), y: pl.births, color: 'var(--tb-pink-ink)'}, {text: 'ตาย ' + window.tbFmt(pl.deaths), y: pl.deaths, color: 'var(--tb-mauve-ink)'}],
+      yfmt: window.tbThai, tipfmt: (v) => window.tbFmt(v) + ' คน',
+      tipExtra: (k) => { const p = s.proj.find((q) => q.year === k); return p && k > lastX ? 'TFR: ' + p.tfr.toFixed(2) : ''; }
+    });
+  });
+
+  const redraw = () => ['sim', 'o_tfr', 'o_w', 'o_d', 's_b2050', 's_chg', 's_cum', 's_below'].forEach((n) => dash.draw(n));
+  const fillSlider = (inp) => {
+    const mn = +inp.min, mx = +inp.max, v = +inp.value;
+    inp.style.setProperty('--p', (mx > mn ? (v - mn) / (mx - mn) * 100 : 0).toFixed(1) + '%');
+  };
+  const setPressed = (btn) => document.querySelectorAll('#tb-sim .tb-btn[data-p]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  document.querySelectorAll('#tb-sim input[type=range]').forEach((i) => {
+    fillSlider(i);
+    i.addEventListener('input', () => { fillSlider(i); setPressed(null); redraw(); });
+  });
+  const apply = (btn) => {
+    const v = btn.getAttribute('data-p').split(',');
+    ['sim-tfr', 'sim-w', 'sim-d'].forEach((id, i) => { const e = document.getElementById(id); if (e) { e.value = v[i]; fillSlider(e); } });
+    setPressed(btn);
+    redraw();
+  };
+  document.querySelectorAll('#tb-sim .tb-btn[data-p]').forEach((b) => b.addEventListener('click', () => apply(b)));
+  document.querySelectorAll('#sim-reset').forEach((b) => b.addEventListener('click', () => {
+    const first = document.querySelector('#tb-sim .tb-btn[data-p]');
+    if (first) apply(first);
+  }));
+}
+</script><script>
+{
+  window.tbState = window.tbState || {from: 2000, metric: 'births'};
+  const redraw = (names) => names.forEach((n) => dash.draw(n));
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tabs = Array.from(document.querySelectorAll('#controls [data-tab]'));
+  const showTab = (tab, scroll) => {
+    tabs.forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === tab)));
+    document.querySelectorAll('.tb-root [data-sec]').forEach((sec) => { sec.classList.toggle('tb-off', tab !== 'all' && sec.id !== tab); });
+    if (tab !== 'all') dash.setLink(tab);
+    if (scroll) {
+      const target = document.getElementById(tab === 'all' ? 'top' : tab);
+      if (target && target.scrollIntoView) target.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
+    }
+  };
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => showTab(b.getAttribute('data-tab'), true));
+    b.addEventListener('keydown', (e) => {
+      const fwd = e.key === 'ArrowDown' || e.key === 'ArrowRight', back = e.key === 'ArrowUp' || e.key === 'ArrowLeft';
+      if (!fwd && !back) return;
+      e.preventDefault();
+      const n = tabs[(i + (fwd ? 1 : tabs.length - 1)) % tabs.length];
+      n.focus();
+      n.click();
+    });
+  });
+  document.querySelectorAll('#controls [data-range]').forEach((b) => b.addEventListener('click', () => {
+    window.tbState.from = Number(b.getAttribute('data-range'));
+    document.querySelectorAll('#controls [data-range]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    redraw(['rng', 'combo', 'trend', 'bbars', 'nbars', 'rows']);
+  }));
+  document.querySelectorAll('#bmetric').forEach((sel) => sel.addEventListener('change', () => {
+    window.tbState.metric = sel.value;
+    document.querySelectorAll('#chart-births-bars [data-metric]').forEach((e) => e.classList.toggle('tb-off', e.getAttribute('data-metric') !== sel.value));
+    redraw(['bbars']);
+  }));
+  const h = (location.hash || '').slice(1);
+  if (['overview', 'sec-trend', 'bars', 'simulation', 'data-table'].includes(h)) showTab(h, true);
+  if (document.fonts && document.fonts.load) {
+    Promise.all(['400', '600', '700'].map((w) => document.fonts.load(w + ' 13px "TB Plex Thai"', 'กขค 0123')))
+      .then(() => redraw(['combo', 'trend', 'tfr', 'bbars', 'nbars', 'sim', 'gauge']))
+      .catch(() => {});
+  }
+}
+</script>
+<script>window.__run();</script>
+</body></html>
